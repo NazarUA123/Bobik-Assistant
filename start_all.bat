@@ -55,7 +55,7 @@ if %ERRORLEVEL% NEQ 0 (
 
 timeout /t 3 >nul
 
-echo   Iniciando frontend en http://localhost:5173...
+echo   Iniciando frontend en http://localhost:3000...
 cd /d "%PROJECT_DIR%\src\frontend"
 start /b "" cmd /c "npm run dev"
 
@@ -63,10 +63,10 @@ echo.
 echo ========================================
 echo   BOBIK se está iniciando...
 echo   Backend:  http://127.0.0.1:8001
-echo   Frontend: http://localhost:5173
+echo   Frontend: http://localhost:3000
 echo ========================================
 echo.
-echo   Abre tu navegador en http://localhost:5173
+echo   Abre tu navegador en http://localhost:3000
 echo   Espera a que cargue el modelo de IA (puede tardar unos minutos la primera vez)
 echo.
 pause
