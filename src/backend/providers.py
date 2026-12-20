@@ -53,7 +53,7 @@ class BaseProvider:
             headers = {}
             if self.api_key:
                 headers["Authorization"] = f"Bearer {self.api_key}"
-            self._client = httpx.Client(base_url=self.endpoint or "", timeout=30.0, headers=headers)
+            self._client = httpx.Client(base_url=self.endpoint or "", timeout=120.0, headers=headers)
         return self._client
 
     def close(self) -> None:
