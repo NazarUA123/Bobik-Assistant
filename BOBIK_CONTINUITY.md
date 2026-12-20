@@ -32,7 +32,7 @@ This single Markdown file consolidates the essential information needed for a Ch
 | Home Assistant integration | **Implemented** | Backend con cliente HA completo; endpoints para configurar, listar entidades, encender/apagar/toggle. |
 | Windows/Linux admin tools | **Implemented** | Herramientas de sistema (info, procesos, disco, red, ping) con permisos. |
 | Frontend system admin | **Implemented** | Página para listar, habilitar/deshabilitar y ejecutar herramientas. |
-| Installers | **Implemented** | scripts/install.ps1 (Windows), scripts/install.sh (Linux), scripts/start.ps1, scripts/start.sh. |
+| Installers | **Implemented and tested** | scripts/install.ps1 (Windows 10/11), scripts/install.sh (Linux), scripts/start.ps1, scripts/start.sh. Instalación verificada en Windows 10. |
 
 ---
 
