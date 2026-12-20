@@ -78,7 +78,7 @@ class BaseProvider:
 class OllamaProvider(BaseProvider):
     """Proveedor Ollama (local, sin API key necesaria)."""
 
-    def __init__(self, url: str = "http://localhost:11434", model: str = "gpt-oss-20b"):
+    def __init__(self, url: str = "http://127.0.0.1:11434", model: str = "gpt-oss:20b"):
         super().__init__(
             name="ollama",
             provider_type=ProviderType.OLLAMA,
@@ -99,6 +99,9 @@ class OllamaProvider(BaseProvider):
             payload["options"]["num_predict"] = max_tokens
         try:
             with self.client.stream("POST", "/api/chat", json=payload) as r:
+                if r.status_code == 404:
+                    yield f"Error: Modelo '{self.model}' no encontrado en Ollama. Verifique que el modelo esté instalado (ollama pull {self.model})."
+                    return
                 r.raise_for_status()
                 for line in r.iter_lines():
                     if not line:
@@ -112,6 +115,15 @@ class OllamaProvider(BaseProvider):
                         yield content
                     if obj.get("done", False):
                         break
+        except httpx.ConnectError as e:
+            yield f"Error: No se pudo conectar a Ollama en {self.endpoint}. ¿Está Ollama ejecutándose?"
+        except httpx.TimeoutException as e:
+            yield f"Error: Tiempo de espera agotado al comunicarse con Ollama."
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code == 404:
+                yield f"Error: Modelo '{self.model}' no encontrado en Ollama. Verifique que el modelo esté instalado (ollama pull {self.model})."
+            else:
+                yield f"Error: Ollama respondió con código {e.response.status_code}: {e.response.text}"
         except Exception as e:
             yield f"Error: {e}"
 
@@ -329,7 +341,7 @@ def create_provider_from_config(config: dict) -> BaseProvider:
     model = config.get("model", "default")
 
     if provider_type == ProviderType.OLLAMA:
-        return OllamaProvider(url=endpoint or "http://localhost:11434", model=model or "gpt-oss-20b")
+        return OllamaProvider(url=endpoint or "http://127.0.0.1:11434", model=model or "gpt-oss:20b")
     if provider_type == ProviderType.OPENAI_COMPAT:
         return OpenAICompatibleProvider(
             name=name,

@@ -86,7 +86,7 @@ This single Markdown file consolidates the essential information needed for a Ch
 New known issues:
 - NI‑01: Frontend lacks Home Assistant UI (backend done, frontend pending).
 - NI‑02: Installers need review and testing on clean Windows 10 and Linux.
-- NI‑03: End-to-end integration tests not yet executed.
+- NI‑03: Ollama integration fix verified with mocks (14 tests pass); real Ollama runtime test pending (Ollama service not running at time of fix).
 
 ---
 
