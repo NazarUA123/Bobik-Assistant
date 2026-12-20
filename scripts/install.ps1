@@ -4,7 +4,8 @@
 # a menos que quieras instalar Python o Node.js.
 
 $ErrorActionPreference = "Stop"
-$PROJECT_ROOT = Resolve-Path ".."
+$SCRIPT_DIR = Split-Path -Parent $PSScriptRoot
+$PROJECT_ROOT = Resolve-Path $SCRIPT_DIR
 $BACKEND_DIR = Join-Path $PROJECT_ROOT "src/backend"
 $FRONTEND_DIR = Join-Path $PROJECT_ROOT "src/frontend"
 

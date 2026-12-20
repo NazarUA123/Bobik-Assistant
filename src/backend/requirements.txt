@@ -11,7 +11,7 @@ loguru==0.7.2
 # Dependencias opcionales para voz y reconocimiento
 vosk==0.3.45
 webrtcvad==2.0.10
-piper==0.0.4
+piper==0.1.0
 openwakeword==0.3.0
 
 # En caso de que quieras usar la GPU de NVIDIA con Ollama, necesitas
