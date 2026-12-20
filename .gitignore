@@ -1,0 +1,25 @@
+# .gitignore
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# VSCode
+.vscode/
+
+# IDEs
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Environment files
+.env
+
+# Build
+build/
+
+.git-sha1-backup/

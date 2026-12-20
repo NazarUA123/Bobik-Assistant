@@ -1,0 +1,18 @@
+# src/backend/requirements.txt
+# Dependencias mínimas y opcionales para el backend de BOBIK.
+
+fastapi==0.110.0
+uvicorn==0.29.0
+httpx==0.27.0
+python-dotenv==1.0.1
+# Opcional, para generar logs estructurados
+loguru==0.7.2
+
+# Dependencias opcionales para voz y reconocimiento
+vosk==0.3.45
+webrtcvad==2.0.10
+piper==0.0.4
+openwakeword==0.3.0
+
+# En caso de que quieras usar la GPU de NVIDIA con Ollama, necesitas
+# el cliente de Ollama que ya se instala con el servidor.
