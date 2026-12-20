@@ -281,6 +281,7 @@ function ChatPage() {
   }
 
   const [streaming, setStreaming] = useState(false)
+  const [connectionError, setConnectionError] = useState('')
 
   async function sendMessage(e) {
     e.preventDefault()
@@ -291,6 +292,7 @@ function ChatPage() {
     setInput('')
     setLoading(true)
     setStreaming(false)
+    setConnectionError('')
     scrollToBottom()
 
     try {
@@ -300,12 +302,13 @@ function ChatPage() {
         0.7,
         null
       )
-      if (!res.ok) throw new Error('Error en el chat')
+      if (!res.ok) throw new Error(`Error del servidor: ${res.status}`)
 
       const reader = res.body.getReader()
       const decoder = new TextDecoder()
       let assistantText = ''
       let firstChunkReceived = false
+      let chunkTimeout = null
 
       setMessages((prev) => [...prev, { role: 'assistant', content: '', id: Date.now() }])
 
@@ -321,6 +324,7 @@ function ChatPage() {
             if (!firstChunkReceived && content.trim()) {
               firstChunkReceived = true
               setStreaming(true)
+              if (chunkTimeout) clearTimeout(chunkTimeout)
             }
             setMessages((prev) =>
               prev.map((m) =>
@@ -333,6 +337,17 @@ function ChatPage() {
       }
 
       setStreaming(false)
+
+      // Si no se recibió ningún contenido, mostrar error
+      if (!assistantText.trim() && !firstChunkReceived) {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.role === 'assistant' && m.id === Date.now() - 1
+              ? { ...m, content: '❌ No se recibió respuesta de BOBIK. Verifica que Ollama esté ejecutándose y el modelo esté cargado.' }
+              : m
+          )
+        )
+      }
 
       setMessages((prev) =>
         prev.map((m) =>
@@ -354,6 +369,8 @@ function ChatPage() {
         }
       }
     } catch (err) {
+      setStreaming(false)
+      setConnectionError(err.message)
       setMessages((prev) => [...prev, { role: 'assistant', content: `❌ Error: ${err.message}` }])
     } finally {
       setLoading(false)
@@ -411,6 +428,9 @@ function ChatPage() {
         </div>
         <div className="flex items-center gap-3">
           <span className="text-xs font-medium text-gray-500 uppercase">Sesión: {sessionId}</span>
+          {connectionError && (
+            <Badge variant="error" className="text-xs">{connectionError}</Badge>
+          )}
           <Button onClick={toggleMic} className={voiceEnabled ? 'px-3 py-1.5 text-xs bg-red-100 hover:bg-red-200 text-red-700' : 'px-3 py-1.5 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700'}>
             {voiceEnabled ? (<><MicOff className="w-3 h-3 mr-1" /> Mic OFF</>) : (<><Mic className="w-3 h-3 mr-1" /> Dictar</>)}
           </Button>
