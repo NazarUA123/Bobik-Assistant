@@ -280,6 +280,8 @@ function ChatPage() {
     }
   }
 
+  const [streaming, setStreaming] = useState(false)
+
   async function sendMessage(e) {
     e.preventDefault()
     if (!input.trim()) return
@@ -288,6 +290,7 @@ function ChatPage() {
     setMessages((prev) => [...prev, userMsg])
     setInput('')
     setLoading(true)
+    setStreaming(false)
     scrollToBottom()
 
     try {
@@ -302,6 +305,7 @@ function ChatPage() {
       const reader = res.body.getReader()
       const decoder = new TextDecoder()
       let assistantText = ''
+      let firstChunkReceived = false
 
       setMessages((prev) => [...prev, { role: 'assistant', content: '', id: Date.now() }])
 
@@ -314,6 +318,10 @@ function ChatPage() {
           if (line.startsWith('data: ')) {
             const content = line.slice(6)
             assistantText += content
+            if (!firstChunkReceived && content.trim()) {
+              firstChunkReceived = true
+              setStreaming(true)
+            }
             setMessages((prev) =>
               prev.map((m) =>
                 m.role === 'assistant' && m.id === Date.now() - 1 ? { ...m, content: assistantText } : m
@@ -323,6 +331,8 @@ function ChatPage() {
           }
         }
       }
+
+      setStreaming(false)
 
       setMessages((prev) =>
         prev.map((m) =>
@@ -426,10 +436,17 @@ function ChatPage() {
             </div>
           </div>
         ))}
-        {loading && (
+        {loading && !streaming && (
           <div className="text-left mb-4">
-            <div className="inline-block rounded-lg bg-white text-gray-900 border border-gray-200 p-3 animate-pulse">
-              BOBIK está escribiendo...
+            <div className="inline-block rounded-lg bg-white text-gray-900 border border-indigo-200 p-3 animate-pulse">
+              <span className="text-indigo-600">⏳</span> BOBIK está cargando el modelo de IA, por favor espera…
+            </div>
+          </div>
+        )}
+        {streaming && (
+          <div className="text-left mb-4">
+            <div className="inline-block rounded-lg bg-white text-gray-900 border border-indigo-200 p-3 animate-pulse">
+              <span className="text-indigo-600">⌨️</span> BOBIK está escribiendo<span className="animate-pulse">…</span>
             </div>
           </div>
         )}
