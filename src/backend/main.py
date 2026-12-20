@@ -49,7 +49,7 @@ from .models import (
     ChatRequest, ChatResponse, SetupStatus, ProviderInfo, VoiceConfig,
     ProviderTestResult, ProviderConfigRequest, ChatHistoryRecord, MemoryRecord,
     SystemInfo, VoiceSynthesizeRequest, STTTranscribeRequest, WakeWordConfig,
-    ConfigSaveRequest, HealthResponse,
+    ConfigSaveRequest, HealthResponse, MemoryValue,
 )
 from .storage import (
     add_chat_message, get_chat_history, set_memory, get_memory,
@@ -147,9 +147,8 @@ async def shutdown() -> None:
 # ---------------------------------------------------------------------------
 # Endpoints principales
 # ---------------------------------------------------------------------------
-@app.get("/health", response_model=HealthResponse)
-async def health():
-    active_count = sum(1 for p in _providers_registry.values() if getattr(p, "name", "") == "ollama" or True)
+def _get_health_data() -> HealthResponse:
+    """Obtiene los datos de salud del sistema (usado por /health y /system/diagnostic)."""
     db_ok = True
     try:
         from .storage import conn
@@ -162,6 +161,11 @@ async def health():
         providers_active=len(_providers_registry),
         database_ok=db_ok,
     )
+
+
+@app.get("/health", response_model=HealthResponse)
+async def health():
+    return _get_health_data()
 
 
 @app.post("/chat")
@@ -478,9 +482,9 @@ async def read_memory(key: str):
 
 
 @app.post("/memory/{key}")
-async def write_memory(key: str, value: str):
-    set_memory(key, value)
-    return {"status": "saved", "key": key, "value": value}
+async def write_memory(key: str, payload: MemoryValue):
+    set_memory(key, payload.value)
+    return {"status": "saved", "key": key, "value": payload.value}
 
 
 @app.delete("/memory/{key}")
@@ -517,7 +521,7 @@ async def system_info():
 async def system_diagnostic():
     """Diagnóstico completo del entorno BOBIK."""
     info = await system_info()
-    health = await health()
+    health_data = _get_health_data()
     providers_status = []
     for name, prov in _providers_registry.items():
         try:
@@ -540,7 +544,7 @@ async def system_diagnostic():
 
     return {
         "system": info.dict(),
-        "health": health.dict(),
+        "health": health_data.dict(),
         "providers": providers_status,
         "config_path": str(get_config_path()),
         "timestamp": datetime.now(timezone.utc).isoformat(),

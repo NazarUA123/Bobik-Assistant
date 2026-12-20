@@ -132,3 +132,7 @@ class HealthResponse(BaseModel):
     version: str = "0.2.0"
     providers_active: int = 0
     database_ok: bool = True
+
+
+class MemoryValue(BaseModel):
+    value: str

@@ -5,8 +5,8 @@ from pathlib import Path
 from src.backend.voice.stt import STT
 from src.backend.voice.tts import TTS
 
-SAMPLE_WAV = Path("tests/sample.wav")
-if not SAMPLE_WAV.exists():
+SAMPLE_WAV = str(Path(__file__).parent / "sample.wav")
+if not Path(SAMPLE_WAV).exists():
     import wave, struct
     with wave.open(SAMPLE_WAV, "wb") as wf:
         wf.setnchannels(1)
