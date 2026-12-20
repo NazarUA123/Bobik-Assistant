@@ -44,13 +44,13 @@ REM 4. Iniciar backend y frontend
 echo [4/4] Iniciando BOBIK...
 echo.
 
-REM Verificar si el puerto 8000 está libre
-netstat -ano | findstr ":8000" >nul 2>&1
+REM Verificar si el puerto 8001 está libre
+netstat -ano | findstr ":8001" >nul 2>&1
 if %ERRORLEVEL% NEQ 0 (
-    echo   Iniciando backend en http://127.0.0.1:8000...
-    start /b "" ".venv\Scripts\python.exe" -m uvicorn src.backend.main:app --host 127.0.0.1 --port 8000
+    echo   Iniciando backend en http://127.0.0.1:8001...
+    start /b "" ".venv\Scripts\python.exe" -m uvicorn src.backend.main:app --host 127.0.0.1 --port 8001
 ) else (
-    echo   Backend ya está ejecutándose en el puerto 8000.
+    echo   Backend ya está ejecutándose en el puerto 8001.
 )
 
 timeout /t 3 >nul
@@ -62,7 +62,7 @@ start /b "" cmd /c "npm run dev"
 echo.
 echo ========================================
 echo   BOBIK se está iniciando...
-echo   Backend:  http://127.0.0.1:8000
+echo   Backend:  http://127.0.0.1:8001
 echo   Frontend: http://localhost:5173
 echo ========================================
 echo.

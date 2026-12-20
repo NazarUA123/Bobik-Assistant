@@ -68,8 +68,8 @@ function Badge({ children, variant = 'default' }) {
 
 function SetupWizard({ onComplete }) {
   const [step, setStep] = useState(1)
-  const [ollamaUrl, setOllamaUrl] = useState('http://localhost:11434')
-  const [ollamaModel, setOllamaModel] = useState('gpt-oss-20b')
+  const [ollamaUrl, setOllamaUrl] = useState('http://127.0.0.1:11434')
+  const [ollamaModel, setOllamaModel] = useState('gpt-oss:20b')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -81,8 +81,8 @@ function SetupWizard({ onComplete }) {
     setLoading(true)
     try {
       const data = await api.setup()
-      setOllamaUrl(data.ollama_url || 'http://localhost:11434')
-      setOllamaModel(data.ollama_model || 'gpt-oss-20b')
+      setOllamaUrl(data.ollama_url || 'http://127.0.0.1:11434')
+      setOllamaModel(data.ollama_model || 'gpt-oss:20b')
     } catch (e) {
       setMessage('No se pudo conectar con el backend. ¿Está BOBIK ejecutándose?')
     } finally {
@@ -167,8 +167,8 @@ function SetupWizard({ onComplete }) {
             <div className="p-4 border rounded-lg bg-gray-50">
               <h3 className="font-medium mb-2">Ollama (local)</h3>
               <p className="text-sm text-gray-600 mb-3">Modelo de IA que se ejecuta en tu equipo.</p>
-              <Input id="ollama-url" label="URL de Ollama" value={ollamaUrl} onChange={setOllamaUrl} placeholder="http://localhost:11434" />
-              <Input id="ollama-model" label="Modelo" value={ollamaModel} onChange={setOllamaModel} placeholder="gpt-oss-20b" />
+              <Input id="ollama-url" label="URL de Ollama" value={ollamaUrl} onChange={setOllamaUrl} placeholder="http://127.0.0.1:11434" />
+              <Input id="ollama-model" label="Modelo" value={ollamaModel} onChange={setOllamaModel} placeholder="gpt-oss:20b" />
               <Button onClick={testOllama} disabled={loading} className="w-full">
                 {loading ? 'Probando...' : 'Probar conexión'}
               </Button>
@@ -601,9 +601,9 @@ function ProviderManagement() {
               <option value="openai">OpenAI / Compatible</option>
               <option value="anthropic">Anthropic (Claude)</option>
             </select>
-            <Input label="Endpoint URL" value={form.endpoint} onChange={v => setForm({...form, endpoint: v})} placeholder="http://localhost:11434" />
+            <Input label="Endpoint URL" value={form.endpoint} onChange={v => setForm({...form, endpoint: v})} placeholder="http://127.0.0.1:11434" />
             <Input label="API Key" type="password" value={form.api_key} onChange={v => setForm({...form, api_key: v})} placeholder="sk-..." />
-            <Input label="Modelo" value={form.model} onChange={v => setForm({...form, model: v})} placeholder="gpt-oss-20b" />
+            <Input label="Modelo" value={form.model} onChange={v => setForm({...form, model: v})} placeholder="gpt-oss:20b" />
             <Input label="Temperature" type="number" value={form.temperature} onChange={v => setForm({...form, temperature: parseFloat(v) || 0.7})} placeholder="0.7" />
             <Input label="Max tokens" type="number" value={form.max_tokens || ''} onChange={v => setForm({...form, max_tokens: v ? parseInt(v) : null})} placeholder="opcional" />
             <label className="flex items-center gap-2">
