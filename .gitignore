@@ -40,3 +40,12 @@ venv/
 env/
 
 .git-sha1-backup/
+
+# Archivos temporales de debug y pruebas
+debug_*.py
+fix_config.py
+test_chat_real.py
+test_ollama_direct.py
+test_body.json
+*_output.txt
+*_debug_output.txt

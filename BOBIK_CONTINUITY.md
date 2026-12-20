@@ -32,7 +32,8 @@ This single Markdown file consolidates the essential information needed for a Ch
 | Home Assistant integration | **Implemented** | Backend con cliente HA completo; endpoints para configurar, listar entidades, encender/apagar/toggle. |
 | Windows/Linux admin tools | **Implemented** | Herramientas de sistema (info, procesos, disco, red, ping) con permisos. |
 | Frontend system admin | **Implemented** | Página para listar, habilitar/deshabilitar y ejecutar herramientas. |
-| Installers | **Implemented and tested** | scripts/install.ps1 (Windows 10/11), scripts/install.sh (Linux), scripts/start.ps1, scripts/start.sh. Instalación verificada en Windows 10. |
+| Installers | **Implemented and tested** | scripts/install.ps1 (Windows 10/11), scripts/install.sh (Linux), scripts/start.ps1, scripts/start.sh, start_all.bat (todo-en-uno para Windows). Instalación verificada en Windows 10. |
+| Frontend UX | **Implemented** | Estados de carga diferenciados: 'cargando modelo de IA' antes del primer chunk, 'escribiendo...' durante el streaming SSE. |
 
 ---
 
@@ -86,7 +87,6 @@ This single Markdown file consolidates the essential information needed for a Ch
 New known issues:
 - NI‑01: Frontend lacks Home Assistant UI (backend done, frontend pending).
 - NI‑02: Installers need review and testing on clean Windows 10 and Linux.
-- NI‑03: Ollama integration fix verified with mocks (14 tests pass); real Ollama runtime test pending (Ollama service not running at time of fix).
 
 ---
 
