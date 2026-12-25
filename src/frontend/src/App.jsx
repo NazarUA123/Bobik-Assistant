@@ -6,7 +6,7 @@ import {
   Globe, Brain, MicOff, VolumeX, Smartphone, Terminal, Cpu,
   HardDrive, Wifi as WifiIcon, Lock, Key, Command,
   ArrowRight, ChevronRight, ArrowLeft, Search, Filter,
-  User, ShieldCheck, RefreshCw, AlertCircle,
+  User, ShieldCheck, RefreshCw, AlertCircle, Eye, EyeOff,
 } from 'lucide-react'
 import * as api from './services/api'
 
@@ -141,13 +141,8 @@ function SetupWizard({ onComplete }) {
     active: true,
     showKey: false,
   })
-  const [providers, setProviders] = useState([
-    { id: 'nvidia_nim', name: 'NVIDIA NIM', description: 'Modelos de IA en la nube de NVIDIA', icon: 'Globe', color: 'text-green-400', implemented: true },
-    { id: 'ollama', name: 'Ollama', description: 'Modelos locales en tu equipo', icon: 'Smartphone', color: 'text-blue-400', implemented: true },
-    { id: 'openai', name: 'OpenAI', description: 'OpenAI, Azure, LM Studio', icon: 'Shield', color: 'text-gray-400', implemented: false },
-    { id: 'gemini', name: 'Google Gemini', description: 'Modelos de Google', icon: 'Brain', color: 'text-blue-400', implemented: false },
-    { id: 'groq', name: 'Groq', description: 'Inferencia ultrarrápida', icon: 'Zap', color: 'text-yellow-400', implemented: false },
-  ])
+  const [manualModel, setManualModel] = useState('')
+  const [manualModelName, setManualModelName] = useState('')
 
   // Paso 1: Credenciales NVIDIA NIM
   async function testConnection() {
@@ -283,6 +278,18 @@ function SetupWizard({ onComplete }) {
                 {message}
               </p>
             )}
+            {!form.api_key && (
+              <div className="mt-4 p-3 rounded bg-dark-800/50 border border-dark-800/50 text-sm text-gray-400">
+                <p className="mb-2">💡 ¿No tienes una API Key?</p>
+                <ol className="text-xs text-gray-400 list-disc list-inside space-y-1">
+                  <li>Ve a <a href="https://build.nvidia.com" target="_blank" rel="noopener noreferrer" className="text-bobik-400 hover:underline">build.nvidia.com</a></li>
+                  <li>Inicia sesión con tu cuenta (gratis, sin tarjeta)</li>
+                  <li>Abre cualquier modelo del catálogo</li>
+                  <li>Pulsa "Generate API Key"</li>
+                  <li>Copia la clave que empieza con <code className="text-gray-200">nvapi-...</code></li>
+                </ol>
+              </div>
+            )}
           </div>
           <div className="flex justify-end mt-8">
             <Button onClick={() => setStep(2)} disabled={models.length === 0} className="bg-indigo-600 text-white hover:bg-indigo-500">
@@ -301,8 +308,18 @@ function SetupWizard({ onComplete }) {
               <p className="text-sm text-gray-400 mb-4">Elige el modelo que quieres usar para BOBIK:</p>
             </div>
 
+            {/* Buscador */}
+            <div className="relative mb-4">
+              <Search className="w-4 h-4 text-gray-500 absolute left-3 top-2.5" />
+              <input
+                type="text"
+                placeholder="Buscar modelo..."
+                className="w-full rounded-lg border border-dark-700 bg-dark-900 pl-10 pr-3 py-2.5 text-sm text-gray-100 focus:border-bobik-500 focus:ring-1 focus:ring-bobik-500 outline-none"
+              />
+            </div>
+
             {models.length > 0 ? (
-              <div className="space-y-2">
+              <div className="space-y-2 max-h-[400px] overflow-y-auto pr-2">
                 {models.map((m) => (
                   <div
                     key={m.id}
@@ -329,6 +346,29 @@ function SetupWizard({ onComplete }) {
                 <p>No hay modelos disponibles</p>
               </div>
             )}
+
+            {/* Entrada manual de modelo */}
+            <div className="p-4 border border-dark-700 rounded-lg bg-dark-800/50 mt-4">
+              <h4 className="text-sm font-medium text-gray-300 mb-3">Introducir modelo manualmente</h4>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={manualModel}
+                  onChange={(e) => setManualModel(e.target.value)}
+                  placeholder="nvidia/nemotron-3.5-super-120b-a12b"
+                  className="flex-1 rounded-md border border-dark-700 bg-dark-900 px-3 py-2.5 text-sm focus:border-bobik-500 focus:ring-1 focus:ring-bobik-500 outline-none"
+                />
+                <Button onClick={() => {
+                  if (manualModel.trim()) {
+                    setSelectedModel(manualModel.trim())
+                    setModels([...models, { id: manualModel.trim(), object: 'model', created: 0, owned_by: 'manual' }])
+                  }
+                }} className="px-4 py-2 text-sm bg-bobik-600 text-white hover:bg-bobik-500">
+                  Añadir
+                </Button>
+              </div>
+              <p className="text-xs text-gray-500 mt-1">Escribe el identificador exacto del modelo (ej: nvidia/llama-3.1-70b-instruct)</p>
+            </div>
           </div>
           <div className="flex justify-between mt-8">
             <Button onClick={() => setStep(1)} className="bg-dark-800 text-gray-200 hover:bg-dark-700">
@@ -1135,12 +1175,4 @@ export default function App() {
       )}
     </div>
   )
-}
-
-// Componentes SVG pequeños para el setup wizard
-function Eye({ className = '' }) {
-  return <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.483 7.74 8.264 4.25 12 4.25c3.742 0 8.525 3.493 9.552 7.75.31 1.418-.18 2.86-1.017 3.936-1.293 1.82-3.64 2.86-6.113 2.86-2.473 0-4.82-1.04-6.113-2.86-.837-1.076-1.327-2.518-1.017-3.936z" /></svg>
-}
-function EyeOff({ className = '' }) {
-  return <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-5.994C1.368 12.88 2.23 11.25 3.527 10.872c1.118-.334 2.348-.441 3.472-.441q.632 0 1.252.128c.972.203 1.859.525 2.627.957 1.444.805 2.628 1.99 3.414 3.472A10.075 10.075 0 0113.875 18.825z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18.122 14.23c.86-.91 1.35-2.16 1.35-3.42s-.49-2.51-1.35-3.42c-1.72-1.82-4.06-2.92-6.5-2.92-2.44 0-4.78 1.1-6.5 2.92-.86.91-1.35 2.16-1.35 3.42s.49 2.51 1.35 3.42c1.72 1.82 4.06 2.92 6.5 2.92s4.78-1.1 6.5-2.92z" /></svg>
 }

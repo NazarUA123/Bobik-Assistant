@@ -50,7 +50,7 @@ from .models import (
     ChatRequest, ChatResponse, SetupStatus, ProviderInfo, VoiceConfig,
     ProviderTestResult, ProviderConfigRequest, ChatHistoryRecord, MemoryRecord,
     SystemInfo, VoiceSynthesizeRequest, STTTranscribeRequest, WakeWordConfig,
-    ConfigSaveRequest, HealthResponse, MemoryValue,
+    ConfigSaveRequest, HealthResponse, MemoryValue, NIMModelListRequest, NIMTestRequest,
 )
 from .storage import (
     add_chat_message, get_chat_history, set_memory, get_memory,
@@ -705,15 +705,97 @@ async def nim_list_models(req: NIMModelListRequest = Body(...)):
         raise HTTPException(status_code=500, detail=f"Error interno: {str(e)}\n{traceback.format_exc()}")
 
 
+@app.post("/nim/test")
+async def nim_test_model(req: NIMTestRequest = Body(...)):
+    """Prueba una inferencia real con el modelo seleccionado en NVIDIA NIM."""
+    try:
+        base = req.endpoint.rstrip("/")
+        if not base.endswith("/v1"):
+            base = base + "/v1"
+        chat_url = base + "/chat/completions"
+
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {req.api_key}",
+        }
+
+        payload = {
+            "model": req.model,
+            "messages": [
+                {
+                    "role": "user",
+                    "content": req.message or "Responde únicamente: BOBIK funciona.",
+                }
+            ],
+            "stream": False,
+            "max_tokens": 100,
+        }
+
+        import time
+
+        start = time.time()
+        async with httpx.AsyncClient(timeout=60.0, verify=False) as client:
+            r = await client.post(chat_url, headers=headers, json=payload)
+        elapsed = time.time() - start
+
+        if r.status_code == 401:
+            raise HTTPException(
+                status_code=401,
+                detail="API Key inválida. Verifica tu clave en build.nvidia.com/settings/api-keys",
+            )
+        if r.status_code == 404:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Modelo '{req.model}' no encontrado en NVIDIA NIM",
+            )
+        if r.status_code == 429:
+            raise HTTPException(
+                status_code=429,
+                detail="Cuota agotada en NVIDIA NIM. Intenta nuevamente más tarde.",
+            )
+        if r.status_code != 200:
+            raise HTTPException(
+                status_code=r.status_code,
+                detail=f"NVIDIA NIM respondió {r.status_code}: {r.text[:200]}",
+            )
+
+        data = r.json()
+        response_text = ""
+        if data.get("choices") and len(data["choices"]) > 0:
+            choice = data["choices"][0]
+            if choice.get("message"):
+                response_text = choice["message"].get("content", "")
+            elif choice.get("text"):
+                response_text = choice["text"]
+
+        return {
+            "success": True,
+            "model": req.model,
+            "response": response_text,
+            "elapsed_seconds": round(elapsed, 2),
+            "tokens_used": data.get("usage", {}).get("total_tokens"),
+            "endpoint": chat_url,
+        }
+    except httpx.RequestError as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"No se pudo conectar a NVIDIA NIM ({chat_url}): {str(e)}",
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        import traceback
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error interno: {str(e)}\n{traceback.format_exc()}",
+        )
+
+
 # ---------------------------------------------------------------------------
 # Home Assistant
 # ---------------------------------------------------------------------------
 from pydantic import BaseModel
-
-
-class NIMModelListRequest(BaseModel):
-    endpoint: str
-    api_key: str
 
 
 class HAConfig(BaseModel):

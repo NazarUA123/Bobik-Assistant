@@ -136,3 +136,15 @@ class HealthResponse(BaseModel):
 
 class MemoryValue(BaseModel):
     value: str
+
+
+class NIMModelListRequest(BaseModel):
+    endpoint: str
+    api_key: str
+
+
+class NIMTestRequest(BaseModel):
+    endpoint: str
+    api_key: str
+    model: str
+    message: str = "Responde únicamente: BOBIK funciona."
