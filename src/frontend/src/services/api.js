@@ -1,4 +1,4 @@
-const API_BASE = 'http://127.0.0.1:8001'
+const API_BASE = '/api'
 
 export async function health() {
   const res = await fetch(`${API_BASE}/health`)
@@ -77,38 +77,6 @@ export async function resetChat(sessionId = 'default') {
   return res.json()
 }
 
-export async function synthesizeTTS(text, voice = 'en-us-amy', sampleRate = 22050) {
-  const res = await fetch(`${API_BASE}/voice/tts`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, voice, sample_rate: sampleRate }),
-  })
-  return res.blob()
-}
-
-export async function transcribeSTT(audioBase64, language = 'es') {
-  const res = await fetch(`${API_BASE}/voice/stt`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ audio_base64: audioBase64, language }),
-  })
-  return res.json()
-}
-
-export async function getWakeWord() {
-  const res = await fetch(`${API_BASE}/voice/wake-word`)
-  return res.json()
-}
-
-export async function setWakeWord(config) {
-  const res = await fetch(`${API_BASE}/voice/wake-word`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(config),
-  })
-  return res.json()
-}
-
 export async function listMemory() {
   const res = await fetch(`${API_BASE}/memory`)
   return res.json()
@@ -159,60 +127,43 @@ export async function executeTool(name, params = {}) {
   return res.json()
 }
 
-export async function setToolPermission(name, permission) {
-  const res = await fetch(`${API_BASE}/tools/${name}/permission`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(permission),
-  })
-  return res.json()
-}
-
-export async function haConfigure(config) {
-  const res = await fetch(`${API_BASE}/home-assistant/configure`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(config),
-  })
-  return res.json()
-}
-
-export async function haTest() {
-  const res = await fetch(`${API_BASE}/home-assistant/test`)
-  return res.json()
-}
-
-export async function haListEntities() {
-  const res = await fetch(`${API_BASE}/home-assistant/entities`)
-  return res.json()
-}
-
-export async function haTurnOn(entityId) {
-  const res = await fetch(`${API_BASE}/home-assistant/entities/${entityId}/turn_on`, {
-    method: 'POST',
-  })
-  return res.json()
-}
-
-export async function haTurnOff(entityId) {
-  const res = await fetch(`${API_BASE}/home-assistant/entities/${entityId}/turn_off`, {
-    method: 'POST',
-  })
-  return res.json()
-}
-
-export async function haToggle(entityId) {
-  const res = await fetch(`${API_BASE}/home-assistant/entities/${entityId}/toggle`, {
-    method: 'POST',
-  })
-  return res.json()
-}
-
 export async function nimListModels(endpoint, apiKey) {
   const res = await fetch(`${API_BASE}/nim/models`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ endpoint, api_key: apiKey }),
+  })
+  return res.json()
+}
+
+export async function ollamaListModels(endpoint) {
+  const res = await fetch(`${API_BASE}/providers/ollama/models`)
+  return res.json()
+}
+
+export async function ollamaPullModel(endpoint, model) {
+  const res = await fetch(`${API_BASE}/providers/ollama/pull`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: model }),
+  })
+  return res.json()
+}
+
+export async function synthesizeTTS(text, voice = 'en-us-amy', sampleRate = 22050) {
+  const res = await fetch(`${API_BASE}/voice/tts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, voice, sample_rate: sampleRate }),
+  })
+  return res.blob()
+}
+
+export async function transcribeSTT(audioBase64, language = 'es') {
+  const res = await fetch(`${API_BASE}/voice/stt`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ audio_base64: audioBase64, language }),
   })
   return res.json()
 }

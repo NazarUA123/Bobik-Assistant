@@ -33,7 +33,7 @@ import httpx
 from typing import Iterable, Optional, List
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, Request, Depends, HTTPException, Query
+from fastapi import FastAPI, Request, Depends, HTTPException, Query, Body
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -665,17 +665,27 @@ async def set_tool_permission(name: str, permission: dict):
 # NVIDIA NIM - Listar modelos disponibles
 # ---------------------------------------------------------------------------
 @app.post("/nim/models")
-async def nim_list_models(req: NIMModelListRequest):
+async def nim_list_models(req: NIMModelListRequest = Body(...)):
     """Lista los modelos disponibles en NVIDIA NIM usando la API key proporcionada."""
     try:
-        headers = {
-            "Authorization": f"Bearer {req.api_key}",
-            "Content-Type": "application/json",
-        }
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            r = await client.get(f"{req.endpoint.rstrip('/')}/models", headers=headers)
+        # Normalizar endpoint: asegurar que termine en /v1 antes de agregar /models
+        base = req.endpoint.rstrip("/")
+        if not base.endswith("/v1"):
+            base = base + "/v1"
+        models_url = base + "/models"
+
+        headers = {"Content-Type": "application/json"}
+        if req.api_key:
+            headers["Authorization"] = f"Bearer {req.api_key}"
+
+        async with httpx.AsyncClient(timeout=30.0, verify=False) as client:
+            r = await client.get(models_url, headers=headers)
+
+        if r.status_code == 401:
+            raise HTTPException(status_code=401, detail="API Key inválida o no proporcionada. Obtén una en build.nvidia.com/settings/api-keys")
         if r.status_code != 200:
             raise HTTPException(status_code=r.status_code, detail=f"NVIDIA NIM respondió {r.status_code}")
+
         data = r.json()
         models = []
         for m in data.get("data", []):
@@ -689,9 +699,10 @@ async def nim_list_models(req: NIMModelListRequest):
                 })
         return {"provider": "nvidia_nim", "models": models, "count": len(models)}
     except httpx.RequestError as e:
-        raise HTTPException(status_code=500, detail=f"No se pudo conectar a NVIDIA NIM: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"No se pudo conectar a NVIDIA NIM ({models_url}): {str(e)}")
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        import traceback
+        raise HTTPException(status_code=500, detail=f"Error interno: {str(e)}\n{traceback.format_exc()}")
 
 
 # ---------------------------------------------------------------------------
