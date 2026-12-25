@@ -68,67 +68,101 @@ function Badge({ children, variant = 'default' }) {
 
 function SetupWizard({ onComplete }) {
   const [step, setStep] = useState(1)
-  const [ollamaUrl, setOllamaUrl] = useState('http://127.0.0.1:11434')
-  const [ollamaModel, setOllamaModel] = useState('gpt-oss:20b')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
+  const [form, setForm] = useState({
+    provider_type: 'ollama',
+    name: '',
+    display_name: '',
+    endpoint: '',
+    api_key: '',
+    model: '',
+    temperature: 0.7,
+    max_tokens: null,
+    active: true,
+  })
 
-  useEffect(() => {
-    loadSetup()
-  }, [])
-
-  async function loadSetup() {
-    setLoading(true)
-    try {
-      const data = await api.setup()
-      setOllamaUrl(data.ollama_url || 'http://127.0.0.1:11434')
-      setOllamaModel(data.ollama_model || 'gpt-oss:20b')
-    } catch (e) {
-      setMessage('No se pudo conectar con el backend. ¿Está BOBIK ejecutándose?')
-    } finally {
-      setLoading(false)
-    }
+  const providerConfigs = {
+    ollama: {
+      title: 'Ollama (local)',
+      description: 'Modelo de IA que se ejecuta en tu equipo',
+      endpointPlaceholder: 'http://127.0.0.1:11434',
+      modelPlaceholder: 'gpt-oss:20b',
+      apiKeyPlaceholder: '',
+      apiKeyLabel: 'API Key (opcional)',
+    },
+    openai: {
+      title: 'OpenAI / Compatible',
+      description: 'OpenAI, Azure, LM Studio, Together y otros',
+      endpointPlaceholder: 'https://api.openai.com/v1',
+      modelPlaceholder: 'gpt-3.5-turbo',
+      apiKeyLabel: 'API Key',
+      apiKeyPlaceholder: 'sk-...',
+    },
+    anthropic: {
+      title: 'Anthropic (Claude)',
+      description: 'Modelos Claude de Anthropic',
+      endpointPlaceholder: 'https://api.anthropic.com',
+      modelPlaceholder: 'claude-3-haiku-20240307',
+      apiKeyLabel: 'API Key',
+      apiKeyPlaceholder: 'sk-ant-...',
+    },
   }
 
-  async function testOllama() {
+  useEffect(() => {
+    setForm(prev => ({
+      ...prev,
+      provider_type: 'ollama',
+      endpoint: prev.endpoint || 'http://127.0.0.1:11434',
+      model: prev.model || 'gpt-oss:20b',
+    }))
+  }, [])
+
+  async function testConnection() {
     setLoading(true)
     try {
       const res = await api.testProvider({
-        name: 'ollama',
-        provider_type: 'ollama',
-        endpoint: ollamaUrl,
-        model: ollamaModel,
+        name: form.name || 'mi-proveedor',
+        provider_type: form.provider_type,
+        endpoint: form.endpoint,
+        api_key: form.api_key,
+        model: form.model,
       })
       if (res.success) {
-        setMessage('✅ Ollama conectado correctamente')
+        setMessage('✅ Conexión exitosa')
       } else {
         setMessage(`❌ ${res.message}`)
       }
     } catch (e) {
-      setMessage('❌ Error probando Ollama')
+      setMessage('❌ Error probando conexión')
     } finally {
       setLoading(false)
     }
   }
 
   async function finish() {
+    if (!form.endpoint || !form.model) {
+      setMessage('❌ Completa el endpoint y el modelo')
+      return
+    }
+
     setLoading(true)
     try {
       await api.saveConfig({
-        ollama_url: ollamaUrl,
-        ollama_model: ollamaModel,
+        ollama_url: form.endpoint,
+        ollama_model: form.model,
         gpu_selection: 0,
         providers: [
           {
-            name: 'ollama',
-            display_name: 'Ollama',
-            provider_type: 'ollama',
-            endpoint: ollamaUrl,
-            api_key: '',
-            model: ollamaModel,
-            temperature: 0.7,
-            max_tokens: null,
-            active: true,
+            name: form.name || form.provider_type,
+            display_name: form.display_name || form.provider_type,
+            provider_type: form.provider_type,
+            endpoint: form.endpoint,
+            api_key: form.api_key,
+            model: form.model,
+            temperature: form.temperature,
+            max_tokens: form.max_tokens,
+            active: form.active,
           },
         ],
         voice_config: {
@@ -147,37 +181,115 @@ function SetupWizard({ onComplete }) {
   }
 
   const progress = (step / 3) * 100
+  const providerConfig = providerConfigs[form.provider_type] || providerConfigs.ollama
 
   return (
     <Card className="max-w-2xl mx-auto mt-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Configuración inicial de BOBIK</h1>
-        <p className="text-gray-600 mt-1">Configura tu asistente IA en 3 pasos sencillos</p>
+        <p className="text-gray-600 mt-1">Configura tu proveedor de IA en 3 pasos sencillos</p>
       </div>
 
       <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
         <div className={`bg-indigo-600 h-2 rounded-full transition-all duration-300`} style={{ width: `${progress}%` }} />
       </div>
 
-      {/* Paso 1: Proveedor principal */}
+      {/* Paso 1: Proveedor de IA */}
       {step === 1 && (
         <>
           <h2 className="text-lg font-semibold mb-4">Paso 1 de 3: Proveedor de IA</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="p-4 border rounded-lg bg-gray-50">
-              <h3 className="font-medium mb-2">Ollama (local)</h3>
-              <p className="text-sm text-gray-600 mb-3">Modelo de IA que se ejecuta en tu equipo.</p>
-              <Input id="ollama-url" label="URL de Ollama" value={ollamaUrl} onChange={setOllamaUrl} placeholder="http://127.0.0.1:11434" />
-              <Input id="ollama-model" label="Modelo" value={ollamaModel} onChange={setOllamaModel} placeholder="gpt-oss:20b" />
-              <Button onClick={testOllama} disabled={loading} className="w-full">
+              <h3 className="font-medium mb-2">{providerConfig.title}</h3>
+              <p className="text-sm text-gray-600 mb-3">{providerConfig.description}</p>
+              <div className="mb-3">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de proveedor</label>
+                <select
+                  value={form.provider_type}
+                  onChange={e => {
+                    const type = e.target.value
+                    setForm(prev => ({
+                      ...prev,
+                      provider_type: type,
+                      endpoint: providerConfigs[type].endpointPlaceholder,
+                      model: providerConfigs[type].modelPlaceholder,
+                    }))
+                  }}
+                  className="block w-full rounded-md border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500 border"
+                >
+                  <option value="ollama">Ollama (local)</option>
+                  <option value="openai">OpenAI / Compatible</option>
+                  <option value="anthropic">Anthropic (Claude)</option>
+                </select>
+              </div>
+              <Input
+                id="provider-endpoint"
+                label="Endpoint URL"
+                value={form.endpoint}
+                onChange={v => setForm({ ...form, endpoint: v })}
+                placeholder={providerConfig.endpointPlaceholder}
+              />
+              {providerConfig.apiKeyLabel && (
+                <Input
+                  id="provider-api-key"
+                  label={providerConfig.apiKeyLabel}
+                  type={providerConfig.apiKeyLabel.includes('Key') ? 'password' : 'text'}
+                  value={form.api_key}
+                  onChange={v => setForm({ ...form, api_key: v })}
+                  placeholder={providerConfig.apiKeyPlaceholder}
+                />
+              )}
+              <Input
+                id="provider-model"
+                label="Modelo"
+                value={form.model}
+                onChange={v => setForm({ ...form, model: v })}
+                placeholder={providerConfig.modelPlaceholder}
+              />
+              <Input
+                id="provider-name"
+                label="Nombre (opcional)"
+                value={form.name}
+                onChange={v => setForm({ ...form, name: v })}
+                placeholder="Mi proveedor IA"
+              />
+              <Input
+                id="provider-display"
+                label="Nombre para mostrar (opcional)"
+                value={form.display_name}
+                onChange={v => setForm({ ...form, display_name: v })}
+                placeholder="Mi IA"
+              />
+              <Button onClick={testConnection} disabled={loading} className="w-full">
                 {loading ? 'Probando...' : 'Probar conexión'}
               </Button>
               {message && <p className="mt-2 text-sm">{message.includes('✅') ? 'text-green-600' : 'text-red-600'}>{message}</p>}
             </div>
             <div className="p-4 border rounded-lg bg-gray-50">
-              <h3 className="font-medium mb-2">Otros proveedores</h3>
-              <p className="text-sm text-gray-600 mb-3">Puedes agregar más proveedores después desde la configuración.</p>
-              <Badge>OpenAI</Badge> <Badge>Anthropic</Badge> <Badge>LM Studio</Badge>
+              <h3 className="font-medium mb-2">Configuración avanzada</h3>
+              <Input
+                label="Temperature"
+                type="number"
+                value={form.temperature}
+                onChange={v => setForm({ ...form, temperature: parseFloat(v) || 0.7 })}
+                placeholder="0.7"
+              />
+              <Input
+                label="Max tokens (opcional)"
+                type="number"
+                value={form.max_tokens || ''}
+                onChange={v => setForm({ ...form, max_tokens: v ? parseInt(v) : null })}
+                placeholder="opcional"
+              />
+              <label className="flex items-center gap-2 mt-2">
+                <input
+                  type="checkbox"
+                  checked={form.active}
+                  onChange={e => setForm({ ...form, active: e.target.checked })}
+                  className="rounded text-indigo-600"
+                />
+                <span className="text-sm">Establecer como proveedor activo</span>
+              </label>
             </div>
           </div>
           <div className="flex justify-end mt-6">
@@ -955,10 +1067,42 @@ function Dashboard() {
 export default function App() {
   const [view, setView] = useState('setup') // 'setup' | 'chat' | 'dashboard' | 'providers' | 'memory'
   const [setupDone, setSetupDone] = useState(false)
+  const [checkingSetup, setCheckingSetup] = useState(true)
+
+  useEffect(() => {
+    async function checkProviders() {
+      try {
+        const data = await api.listProviders()
+        if (data && data.length > 0) {
+          // Ya hay proveedores configurados, ir directo al chat
+          setSetupDone(true)
+          setView('chat')
+        } else {
+          // No hay proveedores, mostrar setup wizard
+          setSetupDone(false)
+          setView('setup')
+        }
+      } catch (e) {
+        // Backend no disponible o error, mostrar setup para configurar
+        setSetupDone(false)
+        setView('setup')
+      } finally {
+        setCheckingSetup(false)
+      }
+    }
+    checkProviders()
+  }, [])
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {setupDone ? (
+      {checkingSetup ? (
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Cargando configuración...</p>
+          </div>
+        </div>
+      ) : setupDone ? (
         <>
           <nav className="bg-white border-b px-6 py-4">
             <div className="flex items-center gap-4">
@@ -1019,12 +1163,12 @@ export default function App() {
             {view === 'providers' && <ProviderManagement />}
             {view === 'memory' && <MemoryManagement />}
             {view === 'system' && <SystemAdmin />}
-            {view === 'setup' && <SetupWizard onComplete={() => setView('chat')} />}
+            {view === 'setup' && <SetupWizard onComplete={() => { setSetupDone(true); setView('chat'); }} />}
           </div>
         </>
       ) : (
         <div className="flex items-center justify-center min-h-screen">
-          <SetupWizard onComplete={() => setSetupDone(true)} />
+          <SetupWizard onComplete={() => { setSetupDone(true); setView('chat'); }} />
         </div>
       )}
     </div>

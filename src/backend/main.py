@@ -89,11 +89,8 @@ def _load_providers_from_config() -> None:
 
     # Si no hay proveedor activo, crear uno por defecto con Ollama
     if not _providers_registry:
-        _active_provider = OllamaProvider(
-            url=CONFIG["ollama_url"],
-            model=CONFIG["ollama_model"],
-        )
-        _providers_registry["ollama"] = _active_provider
+        # No crear proveedor automático: el usuario debe configurar uno desde la UI
+        pass
     elif _active_provider is None:
         # Tomar el primero disponible
         _active_provider = next(iter(_providers_registry.values()))
