@@ -709,6 +709,12 @@ async def nim_list_models(req: NIMModelListRequest = Body(...)):
 async def nim_test_model(req: NIMTestRequest = Body(...)):
     """Prueba una inferencia real con el modelo seleccionado en NVIDIA NIM."""
     try:
+        if not req.api_key:
+            raise HTTPException(
+                status_code=400,
+                detail="API Key requerida. Obtén una en build.nvidia.com/settings/api-keys",
+            )
+
         base = req.endpoint.rstrip("/")
         if not base.endswith("/v1"):
             base = base + "/v1"
