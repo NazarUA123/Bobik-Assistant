@@ -64,102 +64,68 @@ function Badge({ children, variant = 'default' }) {
   )
 }
 
-// ---------- Página: Setup Wizard ----------
+// ---------- Página: Setup Wizard (NVIDIA NIM) ----------
 
 function SetupWizard({ onComplete }) {
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
+  const [models, setModels] = useState([])
+  const [selectedModel, setSelectedModel] = useState('')
   const [form, setForm] = useState({
-    provider_type: 'ollama',
-    name: '',
-    display_name: '',
-    endpoint: '',
+    provider_type: 'nvidia_nim',
+    name: 'NVIDIA NIM',
+    display_name: 'NVIDIA NIM',
+    endpoint: 'https://integrate.api.nvidia.com/v1',
     api_key: '',
     model: '',
     temperature: 0.7,
-    max_tokens: null,
+    max_tokens: 1024,
     active: true,
   })
 
-  const providerConfigs = {
-    ollama: {
-      title: 'Ollama (local)',
-      description: 'Modelo de IA que se ejecuta en tu equipo',
-      endpointPlaceholder: 'http://127.0.0.1:11434',
-      modelPlaceholder: 'gpt-oss:20b',
-      apiKeyPlaceholder: '',
-      apiKeyLabel: 'API Key (opcional)',
-    },
-    openai: {
-      title: 'OpenAI / Compatible',
-      description: 'OpenAI, Azure, LM Studio, Together y otros',
-      endpointPlaceholder: 'https://api.openai.com/v1',
-      modelPlaceholder: 'gpt-3.5-turbo',
-      apiKeyLabel: 'API Key',
-      apiKeyPlaceholder: 'sk-...',
-    },
-    anthropic: {
-      title: 'Anthropic (Claude)',
-      description: 'Modelos Claude de Anthropic',
-      endpointPlaceholder: 'https://api.anthropic.com',
-      modelPlaceholder: 'claude-3-haiku-20240307',
-      apiKeyLabel: 'API Key',
-      apiKeyPlaceholder: 'sk-ant-...',
-    },
-  }
-
-  useEffect(() => {
-    setForm(prev => ({
-      ...prev,
-      provider_type: 'ollama',
-      endpoint: prev.endpoint || 'http://127.0.0.1:11434',
-      model: prev.model || 'gpt-oss:20b',
-    }))
-  }, [])
-
   async function testConnection() {
+    if (!form.endpoint || !form.api_key) {
+      setMessage('❌ Completa la URL y la API Key')
+      return
+    }
     setLoading(true)
     try {
-      const res = await api.testProvider({
-        name: form.name || 'mi-proveedor',
-        provider_type: form.provider_type,
-        endpoint: form.endpoint,
-        api_key: form.api_key,
-        model: form.model,
-      })
-      if (res.success) {
-        setMessage('✅ Conexión exitosa')
+      const res = await api.nimListModels(form.endpoint, form.api_key)
+      if (res.models && res.models.length > 0) {
+        setModels(res.models)
+        setSelectedModel(res.models[0].id)
+        setMessage(`✅ Conexión exitosa - ${res.models.length} modelos disponibles`)
+        setStep(2)
       } else {
-        setMessage(`❌ ${res.message}`)
+        setMessage('⚠️ Conexión OK pero no se encontraron modelos')
       }
     } catch (e) {
-      setMessage('❌ Error probando conexión')
+      setMessage(`❌ Error: ${e.message || 'No se pudo conectar'}`)
     } finally {
       setLoading(false)
     }
   }
 
   async function finish() {
-    if (!form.endpoint || !form.model) {
-      setMessage('❌ Completa el endpoint y el modelo')
+    if (!form.api_key || !selectedModel) {
+      setMessage('❌ Completa la API Key y selecciona un modelo')
       return
     }
-
     setLoading(true)
     try {
       await api.saveConfig({
         ollama_url: form.endpoint,
-        ollama_model: form.model,
+        ollama_model: selectedModel,
         gpu_selection: 0,
         providers: [
           {
-            name: form.name || form.provider_type,
-            display_name: form.display_name || form.provider_type,
+            name: form.name,
+            display_name: form.display_name,
             provider_type: form.provider_type,
             endpoint: form.endpoint,
             api_key: form.api_key,
-            model: form.model,
+            model: selectedModel,
             temperature: form.temperature,
             max_tokens: form.max_tokens,
             active: form.active,
@@ -180,166 +146,104 @@ function SetupWizard({ onComplete }) {
     }
   }
 
-  const progress = (step / 3) * 100
-  const providerConfig = providerConfigs[form.provider_type] || providerConfigs.ollama
+  const progress = step === 1 ? 40 : 80
 
   return (
     <Card className="max-w-2xl mx-auto mt-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Configuración inicial de BOBIK</h1>
-        <p className="text-gray-600 mt-1">Configura tu proveedor de IA en 3 pasos sencillos</p>
+        <div className="flex items-center gap-2 mb-2">
+          <Globe className="text-indigo-600 w-5 h-5" />
+          <h1 className="text-2xl font-bold text-gray-900">Configuración de NVIDIA NIM</h1>
+        </div>
+        <p className="text-gray-600 mt-1">Conecta con los modelos de IA de NVIDIA en la nube</p>
       </div>
 
       <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
         <div className={`bg-indigo-600 h-2 rounded-full transition-all duration-300`} style={{ width: `${progress}%` }} />
       </div>
 
-      {/* Paso 1: Proveedor de IA */}
+      {/* Paso 1: Credenciales */}
       {step === 1 && (
         <>
-          <h2 className="text-lg font-semibold mb-4">Paso 1 de 3: Proveedor de IA</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-4 border rounded-lg bg-gray-50">
-              <h3 className="font-medium mb-2">{providerConfig.title}</h3>
-              <p className="text-sm text-gray-600 mb-3">{providerConfig.description}</p>
-              <div className="mb-3">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de proveedor</label>
-                <select
-                  value={form.provider_type}
-                  onChange={e => {
-                    const type = e.target.value
-                    setForm(prev => ({
-                      ...prev,
-                      provider_type: type,
-                      endpoint: providerConfigs[type].endpointPlaceholder,
-                      model: providerConfigs[type].modelPlaceholder,
-                    }))
-                  }}
-                  className="block w-full rounded-md border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500 border"
-                >
-                  <option value="ollama">Ollama (local)</option>
-                  <option value="openai">OpenAI / Compatible</option>
-                  <option value="anthropic">Anthropic (Claude)</option>
-                </select>
-              </div>
-              <Input
-                id="provider-endpoint"
-                label="Endpoint URL"
+          <h2 className="text-lg font-semibold mb-4">Paso 1 de 2: Credenciales de NVIDIA</h2>
+          <div className="p-6 border rounded-lg bg-gray-50">
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 mb-1">URL del Endpoint</label>
+              <input
+                id="nim-endpoint"
+                type="text"
                 value={form.endpoint}
-                onChange={v => setForm({ ...form, endpoint: v })}
-                placeholder={providerConfig.endpointPlaceholder}
+                onChange={(e) => setForm({ ...form, endpoint: e.target.value })}
+                placeholder="https://integrate.api.nvidia.com/v1"
+                className="block w-full rounded-md border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500 border"
               />
-              {providerConfig.apiKeyLabel && (
-                <Input
-                  id="provider-api-key"
-                  label={providerConfig.apiKeyLabel}
-                  type={providerConfig.apiKeyLabel.includes('Key') ? 'password' : 'text'}
-                  value={form.api_key}
-                  onChange={v => setForm({ ...form, api_key: v })}
-                  placeholder={providerConfig.apiKeyPlaceholder}
-                />
-              )}
-              <Input
-                id="provider-model"
-                label="Modelo"
-                value={form.model}
-                onChange={v => setForm({ ...form, model: v })}
-                placeholder={providerConfig.modelPlaceholder}
-              />
-              <Input
-                id="provider-name"
-                label="Nombre (opcional)"
-                value={form.name}
-                onChange={v => setForm({ ...form, name: v })}
-                placeholder="Mi proveedor IA"
-              />
-              <Input
-                id="provider-display"
-                label="Nombre para mostrar (opcional)"
-                value={form.display_name}
-                onChange={v => setForm({ ...form, display_name: v })}
-                placeholder="Mi IA"
-              />
-              <Button onClick={testConnection} disabled={loading} className="w-full">
-                {loading ? 'Probando...' : 'Probar conexión'}
-              </Button>
-              {message && <p className="mt-2 text-sm">{message.includes('✅') ? 'text-green-600' : 'text-red-600'}>{message}</p>}
+              <p className="text-xs text-gray-500 mt-1">Ejemplo: https://integrate.api.nvidia.com/v1</p>
             </div>
-            <div className="p-4 border rounded-lg bg-gray-50">
-              <h3 className="font-medium mb-2">Configuración avanzada</h3>
-              <Input
-                label="Temperature"
-                type="number"
-                value={form.temperature}
-                onChange={v => setForm({ ...form, temperature: parseFloat(v) || 0.7 })}
-                placeholder="0.7"
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 mb-1">API Key</label>
+              <input
+                id="nim-api-key"
+                type="password"
+                value={form.api_key}
+                onChange={(e) => setForm({ ...form, api_key: e.target.value })}
+                placeholder="nvapi-..."
+                className="block w-full rounded-md border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500 border"
               />
-              <Input
-                label="Max tokens (opcional)"
-                type="number"
-                value={form.max_tokens || ''}
-                onChange={v => setForm({ ...form, max_tokens: v ? parseInt(v) : null })}
-                placeholder="opcional"
-              />
-              <label className="flex items-center gap-2 mt-2">
-                <input
-                  type="checkbox"
-                  checked={form.active}
-                  onChange={e => setForm({ ...form, active: e.target.checked })}
-                  className="rounded text-indigo-600"
-                />
-                <span className="text-sm">Establecer como proveedor activo</span>
-              </label>
+              <p className="text-xs text-gray-500 mt-1">Obtén tu clave en build.nvidia.com/settings/api-keys</p>
             </div>
+            <Button onClick={testConnection} disabled={loading || !form.api_key} className="w-full">
+              {loading ? 'Probando conexión...' : 'Probar conexión y listar modelos'}
+            </Button>
+            {message && (
+              <p className={`mt-3 text-sm ${message.includes('✅') ? 'text-green-600' : 'text-red-600'}`}>
+                {message}
+              </p>
+            )}
           </div>
           <div className="flex justify-end mt-6">
-            <Button onClick={() => setStep(2)}>Siguiente →</Button>
+            <Button onClick={() => setStep(2)} disabled={models.length === 0} className="bg-indigo-600 text-white">
+              Seleccionar modelo →
+            </Button>
           </div>
         </>
       )}
 
-      {/* Paso 2: Voz */}
+      {/* Paso 2: Seleccionar Modelo */}
       {step === 2 && (
         <>
-          <h2 className="text-lg font-semibold mb-4">Paso 2 de 3: Configuración de voz</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-4 border rounded-lg bg-gray-50">
-              <h3 className="font-medium mb-2">Entrada (STT)</h3>
-              <p className="text-sm text-gray-600 mb-3">Convierte tu voz en texto.</p>
-              <label className="flex items-center gap-2 mb-3 cursor-pointer">
-                <input type="checkbox" className="rounded text-indigo-600" />
-                <span className="text-sm">Habilitar reconocimiento de voz</span>
-              </label>
-              <Input label="Modelo Vosk" value="vosk-model-es-0.22" onChange={() => {}} placeholder="vosk-model-es-0.22" />
-            </div>
-            <div className="p-4 border rounded-lg bg-gray-50">
-              <h3 className="font-medium mb-2">Salida (TTS)</h3>
-              <p className="text-sm text-gray-600 mb-3">Convierte las respuestas en voz.</p>
-              <label className="flex items-center gap-2 mb-3 cursor-pointer">
-                <input type="checkbox" className="rounded text-indigo-600" />
-                <span className="text-sm">Habilitar síntesis de voz</span>
-              </label>
-              <Input label="Voz por defecto" value="en-us-amy" onChange={() => {}} placeholder="en-us-amy" />
+          <h2 className="text-lg font-semibold mb-4">Paso 2 de 2: Seleccionar Modelo</h2>
+          <div className="p-6 border rounded-lg bg-gray-50">
+            <p className="text-sm text-gray-600 mb-4">Elige el modelo de NVIDIA NIM que quieres usar:</p>
+            <div className="space-y-2">
+              {models.map((m) => (
+                <div
+                  key={m.id}
+                  className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer ${selectedModel === m.id ? 'bg-indigo-50 border-indigo-200 text-indigo-900' : 'bg-white border-gray-200 hover:bg-gray-100'}`}
+                  onClick={() => setSelectedModel(m.id)}
+                >
+                  <input
+                    type="radio"
+                    name="nim-model"
+                    checked={selectedModel === m.id}
+                    onChange={() => setSelectedModel(m.id)}
+                    className="w-4 h-4 text-indigo-600"
+                  />
+                  <div>
+                    <div className="font-medium text-gray-900">{m.id}</div>
+                    <div className="text-xs text-gray-500">Propietario: {m.owned_by || 'nvidia'} • {m.object || 'model'}</div>
+                  </div>
+                </div>
+              ))}
+              {models.length === 0 && (
+                <p className="text-gray-500 text-center py-8">No hay modelos disponibles</p>
+              )}
             </div>
           </div>
           <div className="flex justify-between mt-6">
-            <Button onClick={() => setStep(1)} className="bg-gray-200 text-gray-700 border border-gray-300 hover:bg-gray-300">← Anterior</Button>
-            <Button onClick={() => setStep(3)}>Siguiente →</Button>
-          </div>
-        </>
-      )}
-
-      {/* Paso 3: Finalizar */}
-      {step === 3 && (
-        <>
-          <h2 className="text-lg font-semibold mb-4">Paso 3 de 3: Todo listo</h2>
-          <div className="p-4 border rounded-lg bg-indigo-50 text-center">
-            <CheckCircle className="mx-auto text-green-600 w-12 h-12 mb-3" />
-            <h3 className="font-medium text-gray-900">Configuración guardada</h3>
-            <p className="text-sm text-gray-600 mt-1">BOBIK está listo para usarse.</p>
-          </div>
-          <div className="flex justify-center mt-8">
-            <Button onClick={finish} disabled={loading} className="w-full md:w-64">
+            <Button onClick={() => setStep(1)} className="bg-gray-200 text-gray-700">
+              ← Cambiar credenciales
+            </Button>
+            <Button onClick={finish} disabled={!selectedModel || loading} className="bg-indigo-600 text-white">
               {loading ? 'Guardando...' : 'Comenzar a usar BOBIK'}
             </Button>
           </div>

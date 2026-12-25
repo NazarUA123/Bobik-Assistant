@@ -207,3 +207,12 @@ export async function haToggle(entityId) {
   })
   return res.json()
 }
+
+export async function nimListModels(endpoint, apiKey) {
+  const res = await fetch(`${API_BASE}/nim/models`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ endpoint, api_key: apiKey }),
+  })
+  return res.json()
+}

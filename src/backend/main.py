@@ -29,6 +29,7 @@ import base64
 import io
 import wave
 import asyncio
+import httpx
 from typing import Iterable, Optional, List
 from datetime import datetime, timezone
 
@@ -661,9 +662,47 @@ async def set_tool_permission(name: str, permission: dict):
 
 
 # ---------------------------------------------------------------------------
+# NVIDIA NIM - Listar modelos disponibles
+# ---------------------------------------------------------------------------
+@app.post("/nim/models")
+async def nim_list_models(req: NIMModelListRequest):
+    """Lista los modelos disponibles en NVIDIA NIM usando la API key proporcionada."""
+    try:
+        headers = {
+            "Authorization": f"Bearer {req.api_key}",
+            "Content-Type": "application/json",
+        }
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            r = await client.get(f"{req.endpoint.rstrip('/')}/models", headers=headers)
+        if r.status_code != 200:
+            raise HTTPException(status_code=r.status_code, detail=f"NVIDIA NIM respondió {r.status_code}")
+        data = r.json()
+        models = []
+        for m in data.get("data", []):
+            model_id = m.get("id", "")
+            if model_id:
+                models.append({
+                    "id": model_id,
+                    "object": m.get("object", "model"),
+                    "created": m.get("created", 0),
+                    "owned_by": m.get("owned_by", "nvidia"),
+                })
+        return {"provider": "nvidia_nim", "models": models, "count": len(models)}
+    except httpx.RequestError as e:
+        raise HTTPException(status_code=500, detail=f"No se pudo conectar a NVIDIA NIM: {str(e)}")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# ---------------------------------------------------------------------------
 # Home Assistant
 # ---------------------------------------------------------------------------
 from pydantic import BaseModel
+
+
+class NIMModelListRequest(BaseModel):
+    endpoint: str
+    api_key: str
 
 
 class HAConfig(BaseModel):
