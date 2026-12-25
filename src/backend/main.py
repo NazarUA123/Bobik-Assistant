@@ -1,24 +1,33 @@
 # src/backend/main.py
 """FastAPI application for BOBIK.
 
-Endpoints principales:
-- GET    /health                         -> estado del servicio
-- POST   /chat                           -> streaming de respuesta del LLM (SSE)
-- POST   /chat/reset                     -> reiniciar sesión de chat
-- GET    /chat/history                   -> historial de una sesión
-- GET    /setup                          -> estado inicial para asistente de configuración
-- POST   /setup/save                     -> guardar configuración (API keys, proveedores, voz)
-- GET    /providers                      -> listar proveedores configurados
-- POST   /providers                      -> agregar/actualizar proveedor
-- POST   /providers/test                 -> probar conectividad de un proveedor
-- DELETE /providers/{name}               -> eliminar proveedor
-- POST   /voice/tts                      -> sintetizar texto a audio (WAV)
-- POST   /voice/stt                      -> transcribir audio a texto
-- GET/POST /voice/wake-word              -> configurar palabra de activación
-- GET/POST /memory/{key}                 -> leer/escribir memoria persistente
-- GET    /memory                         -> listar claves de memoria
-- GET    /system/info                    -> información del sistema
-- GET    /system/diagnostic              -> diagnóstico completo
+Endpoints principales (todos con prefijo /api):
+- GET    /api/health                         -> estado del servicio
+- POST   /api/chat                           -> streaming de respuesta del LLM (SSE)
+- POST   /api/chat/reset                     -> reiniciar sesión de chat
+- GET    /api/chat/history                   -> historial de una sesión
+- GET    /api/setup                          -> estado inicial para asistente de configuración
+- POST   /api/setup/save                     -> guardar configuración (API keys, proveedores, voz)
+- GET    /api/providers                      -> listar proveedores configurados
+- POST   /api/providers                      -> agregar/actualizar proveedor
+- POST   /api/providers/test                 -> probar conectividad de un proveedor
+- DELETE /api/providers/{name}               -> eliminar proveedor
+- GET    /api/providers/{name}/models        -> listar modelos de un proveedor
+- POST   /api/providers/{name}/pull          -> descargar modelo (Ollama)
+- POST   /api/nim/models                     -> listar modelos de NVIDIA NIM
+- POST   /api/nim/test                       -> probar inferencia de NVIDIA NIM
+- POST   /api/voice/tts                      -> sintetizar texto a audio (WAV)
+- POST   /api/voice/stt                      -> transcribir audio a texto
+- GET/POST /api/voice/wake-word              -> configurar palabra de activación
+- GET    /api/memory                         -> listar claves de memoria
+- GET/POST/DELETE /api/memory/{key}          -> gestionar claves de memoria
+- GET    /api/system/info                    -> información del sistema
+- GET    /api/system/diagnostic              -> diagnóstico completo
+- POST   /api/system/restart                 -> reiniciar servidor
+- GET    /api/tools                          -> listar herramientas
+- POST   /api/tools/{name}/execute           -> ejecutar herramienta
+- POST   /api/tools/{name}/permission        -> establecer permiso
+- GET/POST /api/home-assistant/*             -> integración Home Assistant
 """
 
 from __future__ import annotations
@@ -33,7 +42,7 @@ import httpx
 from typing import Iterable, Optional, List
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, Request, Depends, HTTPException, Query, Body
+from fastapi import FastAPI, Request, Depends, HTTPException, Query, Body, APIRouter
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -59,6 +68,11 @@ from .storage import (
 from .secure_config import load_config, save_config, get_config_path
 from .tools import tool_registry, get_tool_schema, execute_tool, ToolPermission, PermissionLevel
 from .home_assistant import get_ha_client, set_ha_client, HomeAssistantClient
+
+# ---------------------------------------------------------------------------
+# Router principal con prefijo /api
+# ---------------------------------------------------------------------------
+api_router = APIRouter(prefix="/api")
 
 # ---------------------------------------------------------------------------
 # Instancia global del proveedor activo (se carga desde config al iniciar)
@@ -88,9 +102,8 @@ def _load_providers_from_config() -> None:
         except Exception as e:
             print(f"[BOBIK] No se pudo cargar proveedor {p.get('name', '?')}: {e}")
 
-    # Si no hay proveedor activo, crear uno por defecto con Ollama
+    # Si no hay proveedor activo, no crear uno automático: el usuario debe configurar uno desde la UI
     if not _providers_registry:
-        # No crear proveedor automático: el usuario debe configurar uno desde la UI
         pass
     elif _active_provider is None:
         # Tomar el primero disponible
@@ -108,43 +121,10 @@ def _ensure_providers_loaded():
         _load_providers_from_config()
 
 
-# ---------------------------------------------------------------------------
-# App
-# ---------------------------------------------------------------------------
-app = FastAPI(title="BOBIK", version="0.2.0")
+# ============================================================================
+# ENDPOINTS PRINCIPALES (con prefijo /api)
+# ============================================================================
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
-@app.on_event("startup")
-async def startup() -> None:
-    debug_config()
-    _load_providers_from_config()
-
-
-@app.on_event("shutdown")
-async def shutdown() -> None:
-    # Cerrar clientes HTTP de todos los proveedores
-    for prov in _providers_registry.values():
-        try:
-            prov.close()
-        except Exception:
-            pass
-    try:
-        close_db()
-    except Exception:
-        pass
-
-
-# ---------------------------------------------------------------------------
-# Endpoints principales
-# ---------------------------------------------------------------------------
 def _get_health_data() -> HealthResponse:
     """Obtiene los datos de salud del sistema (usado por /health y /system/diagnostic)."""
     db_ok = True
@@ -161,12 +141,12 @@ def _get_health_data() -> HealthResponse:
     )
 
 
-@app.get("/health", response_model=HealthResponse)
+@api_router.get("/health", response_model=HealthResponse)
 async def health():
     return _get_health_data()
 
 
-@app.post("/chat")
+@api_router.post("/chat")
 async def chat_endpoint(request: Request, payload: ChatRequest):
     session_id = payload.session_id or "default"
     provider = get_active_provider()
@@ -198,14 +178,13 @@ async def chat_endpoint(request: Request, payload: ChatRequest):
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 
 
-@app.post("/chat/reset")
+@api_router.post("/chat/reset")
 async def reset_chat(payload: dict):
     session_id = payload.get("session_id", "default")
-    # Por ahora solo reconocemos el reset; la persistencia se mantiene por sesión
     return JSONResponse(content={"status": "reset", "session_id": session_id})
 
 
-@app.get("/chat/history", response_model=List[ChatHistoryRecord])
+@api_router.get("/chat/history", response_model=List[ChatHistoryRecord])
 async def chat_history(session_id: str = Query("default")):
     rows = get_chat_history(session_id)
     return [
@@ -217,7 +196,7 @@ async def chat_history(session_id: str = Query("default")):
 # ---------------------------------------------------------------------------
 # Setup y configuración
 # ---------------------------------------------------------------------------
-@app.get("/setup", response_model=SetupStatus)
+@api_router.get("/setup", response_model=SetupStatus)
 async def setup():
     python_version = sys.version.split("(")[0].strip()
 
@@ -264,7 +243,7 @@ async def setup():
     )
 
 
-@app.post("/setup/save")
+@api_router.post("/setup/save")
 async def setup_save(config: ConfigSaveRequest):
     """Guarda la configuración completa (proveedores, voz, Ollama, etc.)."""
     providers_list = []
@@ -300,7 +279,7 @@ async def setup_save(config: ConfigSaveRequest):
 # ---------------------------------------------------------------------------
 # Gestión de proveedores
 # ---------------------------------------------------------------------------
-@app.get("/providers", response_model=List[ProviderInfo])
+@api_router.get("/providers", response_model=List[ProviderInfo])
 async def list_providers():
     out = []
     for name, prov in _providers_registry.items():
@@ -310,14 +289,14 @@ async def list_providers():
             provider_type=prov.provider_type.value,
             active=(prov is _active_provider),
             endpoint=prov.endpoint,
-            api_key=None,
+            api_key=None,  # Nunca devolver API keys en respuesta pública
             model=prov.model,
             temperature=0.7,
         ))
     return out
 
 
-@app.post("/providers", response_model=ProviderInfo)
+@api_router.post("/providers", response_model=ProviderInfo)
 async def add_provider(config: ProviderConfigRequest):
     try:
         prov = create_provider_from_config({
@@ -367,7 +346,7 @@ async def add_provider(config: ProviderConfigRequest):
     )
 
 
-@app.post("/providers/test", response_model=ProviderTestResult)
+@api_router.post("/providers/test", response_model=ProviderTestResult)
 async def test_provider(config: ProviderConfigRequest):
     try:
         prov = create_provider_from_config({
@@ -393,7 +372,7 @@ async def test_provider(config: ProviderConfigRequest):
     )
 
 
-@app.delete("/providers/{name}")
+@api_router.delete("/providers/{name}")
 async def delete_provider(name: str):
     if name not in _providers_registry:
         raise HTTPException(status_code=404, detail="Proveedor no encontrado")
@@ -411,10 +390,41 @@ async def delete_provider(name: str):
     return {"status": "deleted", "name": name}
 
 
+@api_router.get("/providers/{name}/models")
+async def list_provider_models(name: str):
+    if name not in _providers_registry:
+        raise HTTPException(status_code=404, detail="Proveedor no encontrado")
+    prov = _providers_registry[name]
+    try:
+        models = prov.list_models()
+        return {"provider": name, "models": models}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@api_router.post("/providers/{name}/pull")
+async def pull_model(name: str, model: str):
+    """Descarga un modelo en Ollama (solo proveedores Ollama)."""
+    if name not in _providers_registry:
+        raise HTTPException(status_code=404, detail="Proveedor no encontrado")
+    prov = _providers_registry[name]
+    if not isinstance(prov, OllamaProvider):
+        raise HTTPException(status_code=400, detail="Solo disponible para proveedores Ollama")
+    try:
+        # Usar httpx directamente para hacer pull
+        with prov.client.stream("POST", "/api/pull", json={"name": model, "stream": False}) as r:
+            r.raise_for_status()
+            for _ in r.iter_lines():
+                pass
+        return {"status": "ok", "message": f"Modelo {model} descargado en {name}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error descargando modelo: {e}")
+
+
 # ---------------------------------------------------------------------------
 # Voz: TTS y STT
 # ---------------------------------------------------------------------------
-@app.post("/voice/tts")
+@api_router.post("/voice/tts")
 async def voice_tts(request: VoiceSynthesizeRequest):
     """Sintetiza texto a audio WAV usando Piper si está disponible."""
     from .voice.tts import TTS
@@ -430,7 +440,7 @@ async def voice_tts(request: VoiceSynthesizeRequest):
         raise HTTPException(status_code=500, detail=f"Error TTS: {e}")
 
 
-@app.post("/voice/stt")
+@api_router.post("/voice/stt")
 async def voice_stt(request: STTTranscribeRequest):
     """Transcribe audio base64 (WAV 16kHz mono) a texto usando Vosk."""
     from .voice.stt import STT
@@ -443,14 +453,14 @@ async def voice_stt(request: STTTranscribeRequest):
         raise HTTPException(status_code=500, detail=f"Error STT: {e}")
 
 
-@app.get("/voice/wake-word", response_model=WakeWordConfig)
+@api_router.get("/voice/wake-word", response_model=WakeWordConfig)
 async def get_wake_word():
     cfg = load_config()
     vw = cfg.get("wake_word", {"enabled": False, "sensitivity": 0.5, "model": None})
     return WakeWordConfig(**vw)
 
 
-@app.post("/voice/wake-word")
+@api_router.post("/voice/wake-word")
 async def set_wake_word(config: WakeWordConfig):
     cfg = load_config()
     cfg["wake_word"] = config.dict()
@@ -461,7 +471,7 @@ async def set_wake_word(config: WakeWordConfig):
 # ---------------------------------------------------------------------------
 # Memoria persistente
 # ---------------------------------------------------------------------------
-@app.get("/memory", response_model=List[MemoryRecord])
+@api_router.get("/memory", response_model=List[MemoryRecord])
 async def list_memory():
     keys = list_memory_keys()
     out = []
@@ -471,7 +481,7 @@ async def list_memory():
     return out
 
 
-@app.get("/memory/{key}", response_model=MemoryRecord)
+@api_router.get("/memory/{key}", response_model=MemoryRecord)
 async def read_memory(key: str):
     val = get_memory(key)
     if val is None:
@@ -479,13 +489,13 @@ async def read_memory(key: str):
     return MemoryRecord(key=key, value=val, timestamp="")
 
 
-@app.post("/memory/{key}")
+@api_router.post("/memory/{key}")
 async def write_memory(key: str, payload: MemoryValue):
     set_memory(key, payload.value)
     return {"status": "saved", "key": key, "value": payload.value}
 
 
-@app.delete("/memory/{key}")
+@api_router.delete("/memory/{key}")
 async def remove_memory(key: str):
     delete_memory_key(key)
     return {"status": "deleted", "key": key}
@@ -494,7 +504,7 @@ async def remove_memory(key: str):
 # ---------------------------------------------------------------------------
 # Sistema
 # ---------------------------------------------------------------------------
-@app.get("/system/info", response_model=SystemInfo)
+@api_router.get("/system/info", response_model=SystemInfo)
 async def system_info():
     try:
         import psutil
@@ -515,7 +525,7 @@ async def system_info():
     )
 
 
-@app.get("/system/diagnostic")
+@api_router.get("/system/diagnostic")
 async def system_diagnostic():
     """Diagnóstico completo del entorno BOBIK."""
     info = await system_info()
@@ -549,66 +559,7 @@ async def system_diagnostic():
     }
 
 
-# ---------------------------------------------------------------------------
-# Gestión de modelos (Ollama y compatibles)
-# ---------------------------------------------------------------------------
-@app.get("/providers/{name}/models")
-async def list_provider_models(name: str):
-    if name not in _providers_registry:
-        raise HTTPException(status_code=404, detail="Proveedor no encontrado")
-    prov = _providers_registry[name]
-    try:
-        models = prov.list_models()
-        return {"provider": name, "models": models}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/providers/{name}/pull")
-async def pull_model(name: str, model: str):
-    """Descarga un modelo en Ollama (solo proveedores Ollama)."""
-    if name not in _providers_registry:
-        raise HTTPException(status_code=404, detail="Proveedor no encontrado")
-    prov = _providers_registry[name]
-    if not isinstance(prov, OllamaProvider):
-        raise HTTPException(status_code=400, detail="Solo disponible para proveedores Ollama")
-    try:
-        # Usar httpx directamente para hacer pull
-        with prov.client.stream("POST", "/api/pull", json={"name": model, "stream": False}) as r:
-            r.raise_for_status()
-            for _ in r.iter_lines():
-                pass
-        return {"status": "ok", "message": f"Modelo {model} descargado en {name}"}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error descargando modelo: {e}")
-
-
-# ---------------------------------------------------------------------------
-# Configuración de voz avanzada
-# ---------------------------------------------------------------------------
-@app.get("/voice/voices")
-async def list_available_voices():
-    """Lista las voces disponibles para TTS (si Piper está instalado)."""
-    try:
-        from .voice.tts import TTS
-        tts = TTS()
-        if tts._has_piper:
-            import subprocess
-            result = subprocess.run(["piper", "--list-voices"], capture_output=True, text=True, timeout=10)
-            voices = []
-            for line in result.stdout.strip().split("\n"):
-                if line.strip():
-                    voices.append(line.strip())
-            return {"voices": voices, "engine": "piper"}
-        return {"voices": [], "engine": "fallback", "message": "Piper no instalado"}
-    except Exception as e:
-        return {"voices": [], "engine": "error", "message": str(e)}
-
-
-# ---------------------------------------------------------------------------
-# Reinicio del backend
-# ---------------------------------------------------------------------------
-@app.post("/system/restart")
+@api_router.post("/system/restart")
 async def restart_backend():
     """Reinicia el servidor backend (útil para aplicar cambios de configuración)."""
     import os
@@ -620,20 +571,20 @@ async def restart_backend():
 # ---------------------------------------------------------------------------
 # Herramientas y permisos
 # ---------------------------------------------------------------------------
-@app.get("/tools")
+@api_router.get("/tools")
 async def list_tools():
     """Lista todas las herramientas disponibles con sus permisos."""
     return {"tools": get_tool_schema()}
 
 
-@app.post("/tools/{name}/execute")
+@api_router.post("/tools/{name}/execute")
 async def execute_tool_endpoint(name: str, params: dict):
     """Ejecuta una herramienta por nombre."""
     result = execute_tool(name, params or {})
     return result
 
 
-@app.post("/tools/{name}/permission")
+@api_router.post("/tools/{name}/permission")
 async def set_tool_permission(name: str, permission: dict):
     """Establece el permiso de una herramienta."""
     tool = tool_registry.get(name)
@@ -664,7 +615,7 @@ async def set_tool_permission(name: str, permission: dict):
 # ---------------------------------------------------------------------------
 # NVIDIA NIM - Listar modelos disponibles
 # ---------------------------------------------------------------------------
-@app.post("/nim/models")
+@api_router.post("/nim/models")
 async def nim_list_models(req: NIMModelListRequest = Body(...)):
     """Lista los modelos disponibles en NVIDIA NIM usando la API key proporcionada."""
     try:
@@ -674,7 +625,7 @@ async def nim_list_models(req: NIMModelListRequest = Body(...)):
             base = base + "/v1"
         models_url = base + "/models"
 
-        headers = {"Content-Type": "application/json"}
+        headers = {"Content-Type": "application/json", "Accept": "application/json"}
         if req.api_key:
             headers["Authorization"] = f"Bearer {req.api_key}"
 
@@ -682,9 +633,15 @@ async def nim_list_models(req: NIMModelListRequest = Body(...)):
             r = await client.get(models_url, headers=headers)
 
         if r.status_code == 401:
-            raise HTTPException(status_code=401, detail="API Key inválida o no proporcionada. Obtén una en build.nvidia.com/settings/api-keys")
+            raise HTTPException(
+                status_code=401,
+                detail="API Key inválida o no proporcionada. Obtén una en build.nvidia.com/settings/api-keys",
+            )
         if r.status_code != 200:
-            raise HTTPException(status_code=r.status_code, detail=f"NVIDIA NIM respondió {r.status_code}")
+            raise HTTPException(
+                status_code=r.status_code,
+                detail=f"NVIDIA NIM respondió {r.status_code}: {r.text[:200]}",
+            )
 
         data = r.json()
         models = []
@@ -696,16 +653,29 @@ async def nim_list_models(req: NIMModelListRequest = Body(...)):
                     "object": m.get("object", "model"),
                     "created": m.get("created", 0),
                     "owned_by": m.get("owned_by", "nvidia"),
+                    "available": True,
                 })
-        return {"provider": "nvidia_nim", "models": models, "count": len(models)}
+        return {
+            "provider": "nvidia_nim",
+            "models": models,
+            "count": len(models),
+            "endpoint": base,
+            "source": "nim_api",
+        }
     except httpx.RequestError as e:
-        raise HTTPException(status_code=500, detail=f"No se pudo conectar a NVIDIA NIM ({models_url}): {str(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"No se pudo conectar a NVIDIA NIM ({models_url}): {str(e)}",
+        )
     except Exception as e:
         import traceback
-        raise HTTPException(status_code=500, detail=f"Error interno: {str(e)}\n{traceback.format_exc()}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error interno: {str(e)}\n{traceback.format_exc()}",
+        )
 
 
-@app.post("/nim/test")
+@api_router.post("/nim/test")
 async def nim_test_model(req: NIMTestRequest = Body(...)):
     """Prueba una inferencia real con el modelo seleccionado en NVIDIA NIM."""
     try:
@@ -791,7 +761,6 @@ async def nim_test_model(req: NIMTestRequest = Body(...)):
         raise
     except Exception as e:
         import traceback
-
         raise HTTPException(
             status_code=500,
             detail=f"Error interno: {str(e)}\n{traceback.format_exc()}",
@@ -827,7 +796,7 @@ class HAEntityAction(BaseModel):
     entity_id: str
 
 
-@app.post("/home-assistant/configure")
+@api_router.post("/home-assistant/configure")
 async def ha_configure(config: HAConfig):
     """Configura la conexión con Home Assistant."""
     try:
@@ -838,7 +807,7 @@ async def ha_configure(config: HAConfig):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/home-assistant/test")
+@api_router.get("/home-assistant/test")
 async def ha_test():
     """Prueba la conexión con Home Assistant."""
     client = get_ha_client()
@@ -847,7 +816,7 @@ async def ha_test():
     return client.test_connection()
 
 
-@app.get("/home-assistant/entities", response_model=List[HAEntityResponse])
+@api_router.get("/home-assistant/entities", response_model=List[HAEntityResponse])
 async def ha_list_entities():
     """Lista todas las entidades de Home Assistant."""
     client = get_ha_client()
@@ -866,7 +835,7 @@ async def ha_list_entities():
     ]
 
 
-@app.get("/home-assistant/entities/{entity_id}", response_model=HAEntityResponse)
+@api_router.get("/home-assistant/entities/{entity_id}", response_model=HAEntityResponse)
 async def ha_get_entity(entity_id: str):
     """Obtiene el estado de una entidad específica."""
     client = get_ha_client()
@@ -884,7 +853,7 @@ async def ha_get_entity(entity_id: str):
     )
 
 
-@app.post("/home-assistant/services/call")
+@api_router.post("/home-assistant/services/call")
 async def ha_call_service(call: HAServiceCall):
     """Ejecuta un servicio de Home Assistant."""
     client = get_ha_client()
@@ -893,7 +862,7 @@ async def ha_call_service(call: HAServiceCall):
     return client.call_service(call.domain, call.service, call.service_data)
 
 
-@app.post("/home-assistant/entities/{entity_id}/turn_on")
+@api_router.post("/home-assistant/entities/{entity_id}/turn_on")
 async def ha_turn_on(entity_id: str):
     """Enciende una entidad."""
     client = get_ha_client()
@@ -902,7 +871,7 @@ async def ha_turn_on(entity_id: str):
     return client.turn_on(entity_id)
 
 
-@app.post("/home-assistant/entities/{entity_id}/turn_off")
+@api_router.post("/home-assistant/entities/{entity_id}/turn_off")
 async def ha_turn_off(entity_id: str):
     """Apaga una entidad."""
     client = get_ha_client()
@@ -911,13 +880,49 @@ async def ha_turn_off(entity_id: str):
     return client.turn_off(entity_id)
 
 
-@app.post("/home-assistant/entities/{entity_id}/toggle")
+@api_router.post("/home-assistant/entities/{entity_id}/toggle")
 async def ha_toggle(entity_id: str):
     """Cambia el estado de una entidad."""
     client = get_ha_client()
     if client is None:
         raise HTTPException(status_code=400, detail="Home Assistant no configurado")
     return client.toggle(entity_id)
+
+
+# ---------------------------------------------------------------------------
+# Incluir el router con prefijo /api en la aplicación
+# ---------------------------------------------------------------------------
+app = FastAPI(title="BOBIK", version="0.2.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(api_router)
+
+
+@app.on_event("startup")
+async def startup() -> None:
+    debug_config()
+    _load_providers_from_config()
+
+
+@app.on_event("shutdown")
+async def shutdown() -> None:
+    # Cerrar clientes HTTP de todos los proveedores
+    for prov in _providers_registry.values():
+        try:
+            prov.close()
+        except Exception:
+            pass
+    try:
+        close_db()
+    except Exception:
+        pass
 
 
 # ---------------------------------------------------------------------------
