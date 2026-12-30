@@ -1,96 +1,58 @@
-# CatFaceApp - Cara de Gato para Android 5.0+
+# BOBIK
 
-App Android minimalista que muestra una cara de gato animada en pantalla horizontal (landscape), compatible con Android 5.0 (API 21).
+Asistente de IA local construido con FastAPI y React/Vite. Funciona en Windows 10 y Linux.
 
-## Características
-
-- Fondo negro, cara blanca minimalista
-- Ojos negros con pupilas de gato doradas que se mueven
-- Parpadeo automático
-- Orejas integradas en la cabeza
-- Bigotes en las mejillas
-- Modo horizontal (landscape) forzado
-- Dibujo original generado con `paint.html` y guardado como `dibujo-cara-gato.txt`
-- Compatible con Android 5.0 Lollipop en adelante
-
-## Estructura del proyecto
+## Estructura
 
 ```
-CAT_FACE_APP/
-├── android/                    # Proyecto Android (Kotlin + Gradle)
-│   ├── app/
-│   │   ├── src/main/
-│   │   │   ├── assets/
-│   │   │   │   ├── cara_combinada.html
-│   │   │   │   └── dibujo.txt
-│   │   │   ├── java/com/example/catface/
-│   │   │   │   ├── MainActivity.kt
-│   │   │   │   └── GyroSensorManager.kt
-│   │   │   ├── res/
-│   │   │   └── AndroidManifest.xml
-│   │   └── build.gradle.kts
-│   ├── gradlew                 # Wrapper de Gradle (Linux/Mac)
-│   ├── gradlew.bat             # Wrapper de Gradle (Windows)
-│   └── gradle/
-├── cara_combinada.html         # HTML de la cara de gato (animado)
-├── paint.html                  # Herramienta para dibujar y guardar .txt
-├── dibujo-cara-gato.txt        # Dibujo guardado como texto (coordenadas)
-├── .github/workflows/
-│   └── build-android.yml       # GitHub Actions para compilar APK
-├── .gitignore
-└── README.md
+BOBIK/
+├── src/backend/      # API FastAPI + proveedores de IA
+├── src/frontend/     # React + Vite
+├── scripts/          # Instalación y arranque
+├── docs/PORTABILITY/ # Documentación de despliegue
+└── .opencode/skills/ # Skills de OpenCode
 ```
 
-## Cómo compilar el APK
+## Instalación rápida (Windows 10)
 
-### Opción 1: GitHub Actions (automático, gratis)
+```powershell
+# Clonar
+git clone https://github.com/NazarUA123/Bobik-Assistant.git
+cd Bobik-Assistant
 
-1. Crea un repositorio en [GitHub](https://github.com) (público o privado)
-2. Sube este código al repositorio:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit"
-   git branch -M main
-   git remote add origin https://github.com/TU_USUARIO/TU_REPO.git
-   git push -u origin main
-   ```
-3. GitHub Actions compilará automáticamente el APK en cada push a `main`
-4. Descarga el APK desde la pestaña **Actions** → selecciona el workflow → descarga el artifact `cat-face-app-debug-apk`
+# Instalar dependencias
+scripts/install.ps1
 
-### Opción 2: Local con Android Studio
-
-1. Abre Android Studio
-2. Abre la carpeta `android/` como proyecto existente
-3. Sincroniza Gradle
-4. Haz `Build > Build Bundle(s) / APK(s) > Build APK(s)`
-5. El APK se genera en `android/app/build/outputs/apk/debug/app-debug.apk`
-
-### Opción 3: Línea de comandos
-
-```bash
-cd android
-./gradlew assembleDebug
+# Ejecutar
+scripts/start.ps1
 ```
 
-El APK se generará en `app/build/outputs/apk/debug/app-debug.apk`.
+Luego abre `http://localhost:3000` en tu navegador.
 
-## Cómo instalar en el móvil
+## Endpoints principales
 
-1. Conecta el móvil Android por USB
-2. Activa **Depuración USB** en el móvil
-3. Ejecuta:
-   ```bash
-   adb install android/app/build/outputs/apk/debug/app-debug.apk
-   ```
+| Endpoint | Método | Descripción |
+|----------|--------|-------------|
+| `/api/health` | GET | Estado del servicio |
+| `/api/setup` | GET | Estado de configuración |
+| `/api/setup/save` | POST | Guardar configuración |
+| `/api/providers` | GET/POST | Listar/agregar proveedores de IA |
+| `/api/chat` | POST | Conversación por streaming (SSE) |
+| `/api/chat/reset` | POST | Reiniciar conversación |
+| `/api/chat/history` | GET | Historial de una sesión |
+| `/api/memory/{key}` | GET/POST/DELETE | Memoria persistente clave-valor |
+| `/api/system/diagnostic` | GET | Diagnóstico del sistema |
+| `/api/tools` | GET | Herramientas del sistema |
+| `/api/tools/{name}/execute` | POST | Ejecutar herramienta |
+| `/api/nim/models` | POST | Listar modelos de NVIDIA NIM |
+| `/api/nim/test` | POST | Probar inferencia de NVIDIA NIM |
 
-## Versiones
+## Requisitos
 
-- **v0.1**: Cara de gato básica con botones de modo en HTML
-- **v0.2**: Solo cara, mirando con descansos, sin barra de botones
+- Python 3.11+
+- Node.js 18+
+- Ollama o una clave de API de NVIDIA NIM (opcional)
 
-## Requisitos del servidor de compilación
+---
 
-- Java 17 (OpenJDK Temurin)
-- Android SDK con Platform 21 (Android 5.0) y Build Tools 37.0.0
-- Gradle 8.2+
+**Nota:** Este README es un resumen. Consulta `BOBIK_CONTINUITY.md` para información de desarrollo continuo.
