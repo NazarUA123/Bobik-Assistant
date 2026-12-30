@@ -9,7 +9,6 @@
    rellena del color del modo (azul por defecto, rojo al enfadarse).
  - Dentro: ojos blancos de rectángulo redondeado con pupila negra y dos brillos,
    nariz ovalada, boca y 3 bigotes por lado en negro.
- - Abajo: barra oscura con hora, modo y punto de color; debajo, botones HTML.
 
  COORDENADAS DEL CANVAS
  - Origen en el centro de la pantalla, x a la derecha, y hacia abajo.
@@ -21,8 +20,7 @@
  z (dormido), lágrima (triste), marca de enfado (enfadado), corazones (amor).
  "mirar" mueve las pupilas al azar; no usa cámara.
 
- CONTROL: botones (ratón por USB OTG), flechas y tecla A, #modo en la URL
- o setModo('nombre') desde JavaScript. En automático cambia cada 6 segundos.
+ CONTROL: la app Android llama a setModo('nombre').
 -->
 <html lang="es">
 <head>
@@ -30,13 +28,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Gato asistente</title>
-<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}#b{position:fixed;left:0;right:0;bottom:0;text-align:center;padding:4px}button{font:14px sans-serif;margin:3px;padding:8px 12px;border:1px solid #1e6fff;border-radius:18px;background:#101c2c;color:#e8f1ff}button.on{background:#1e6fff}</style>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="b"></div>
 <script>
-// Modo fijo: cara_combinada.html#enfadado  (o setModo('enfadado'))
 // o=apertura ojos, f=ceño (+enfado, -pena), r=ojos risueños, b=sonrisa, a=boca abierta, e=orejas caídas
 // TABLA DE MODOS. Para crear un modo nuevo basta con añadir una línea aquí.
 //  pu = tamaño de pupila (0 a 1)      o = apertura de los ojos
@@ -58,32 +54,18 @@ var M={
  dormido:    {pu:0.3,o:.05,f:0,  r:0,b:.3, a:0, e:.6, c:[25,70,150]},
  amor:       {pu:0.8,o:1,  f:0,  r:0,b:.9, a:0, e:-.2,c:[255,80,160]}
 };
-var ORDEN=Object.keys(M),modo='normal',fijo=false,v=JSON.parse(JSON.stringify(M.normal));
-// ESTADO: 'fijo' indica modo elegido a mano; 'v' son los valores animados actuales.
-function setModo(m){if(M[m]){modo=m;fijo=true;}}
-function hash(){var m=location.hash.slice(1);fijo=false;setModo(m);}
-window.onhashchange=hash;hash();
+var modo='normal',v=JSON.parse(JSON.stringify(M.normal));
+// ESTADO: 'v' son los valores animados actuales.
+function setModo(m){if(M[m])modo=m;}
+// Cara que se está mirando: x, y entre -1 y 1. mirarA() sin argumentos la suelta.
+var cara=null;
+function mirarA(a,b){cara=a===undefined?null:[a,b];}
+// CANSANCIO según la batería: 0 normal, 1 cansado (<30%), 2 muy cansado (<20%).
+var cansado=0,lid=0;
+function setBateria(n){cansado=n<20?2:n<30?1:0;}
 
 var c=document.getElementById('c'),x=c.getContext('2d'),W,H;
-// CONTROLES: un botón por modo más 'auto'.
-var barra=document.getElementById('b');
-['auto'].concat(ORDEN).forEach(function(m,n){
-  var b=document.createElement('button');b.textContent=m;
-  b.onclick=function(){elegir(m);};barra.appendChild(b);
-});
-function elegir(m){if(m==='auto')fijo=false;else setModo(m);}
-// teclado: A=automático, flechas=cambiar de estado
-document.onkeydown=function(e){
-  var n=ORDEN.indexOf(modo),k=e.keyCode;
-  if(k===65)elegir('auto');
-  if(k===39)elegir(ORDEN[(n+1)%ORDEN.length]);
-  if(k===37)elegir(ORDEN[(n+ORDEN.length-1)%ORDEN.length]);
-};
-function marcar(){
-  var b=barra.children,n;
-  for(n=0;n<b.length;n++)b[n].className=b[n].textContent===(fijo?modo:'auto')?'on':'';
-}
-function medir(){W=c.width=innerWidth;H=c.height=innerHeight-barra.offsetHeight;}
+function medir(){W=c.width=innerWidth;H=c.height=innerHeight;}
 window.onresize=medir;medir();
 
 var t=0,antes=Date.now(),ox=0,oy=0,gx=0,gy=0,pm=0,pp=2,parp=1;
@@ -100,15 +82,6 @@ function caja(a,b,w,h,r){
   r=Math.min(r,w/2,h/2);x.beginPath();x.moveTo(a+r,b);
   x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);
   x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();
-}
-// Barra inferior con la hora y el modo.
-function panel(col){
-  x.fillStyle='#101c2c';caja(-340,270,680,52,26);x.fill();
-  var d=new Date();x.font='28px Roboto, sans-serif';x.textBaseline='middle';
-  x.fillStyle='#e8f1ff';x.textAlign='left';
-  x.fillText(d.getHours()+':'+('0'+d.getMinutes()).slice(-2),-308,297);
-  x.textAlign='right';x.fillText(modo,308,297);
-  x.fillStyle=col;circ(0,296,8);x.textAlign='start';x.textBaseline='alphabetic';
 }
 // Oreja triangular; vibra al escuchar.
 function oreja(l){
@@ -135,7 +108,16 @@ function ojo(l,col){
     x.fillStyle=col;x.beginPath();x.moveTo(cx-90,cy-200);x.lineTo(cx+90,cy-200);
     x.lineTo(cx+90,y-d);x.lineTo(cx-90,y+d);x.fill();
   }
+  if(lid>.02){ // párpado pesado
+    var yl=cy-ry*1.1+ry*2.2*lid*.85;
+    x.fillStyle=col;x.fillRect(cx-90,cy-200,180,yl-(cy-200));
+    x.strokeStyle='#000';x.lineWidth=8;curva(cx-rx,yl,cx,yl+12,cx+rx,yl);
+  }
   x.restore();
+  if(cansado&&modo!=='dormido'){ // ojeras
+    x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=cansado===2?10:6;
+    curva(cx-48,cy+ry*1.1+10,cx,cy+ry*1.1+30,cx+48,cy+ry*1.1+10);
+  }
 }
 // DIBUJO de un fotograma, de atrás adelante: fondo, orejas, bola, ojos,
 // nariz, bigotes, boca, efectos y barra.
@@ -143,7 +125,7 @@ function dibujar(col){
   x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,W,H);
   var ver=H>W,s=Math.min((ver?H:W)/760,(ver?W:H)/680);
   x.translate(W/2,H/2);if(ver)x.rotate(Math.PI/2);x.scale(s,s);
-  x.save();x.translate(0,-35);
+  x.save();
   x.translate(modo==='enfadado'?Math.sin(t*45)*4:0,
               (modo==='feliz'?-Math.abs(Math.sin(t*6))*20:Math.sin(t*1.8)*6)+15);
   x.lineCap=x.lineJoin='round';
@@ -176,21 +158,35 @@ function dibujar(col){
     for(k=0;k<4;k++){x.save();x.translate(275,-215);x.rotate(k*Math.PI/2);curva(12,38,12,12,38,12);x.restore();}}
   if(modo==='amor')for(k=0;k<3;k++){var q=(t*.4+k/3)%1;x.globalAlpha=1-q;corazon(k%2?-300:300,100-q*300,22);}
   x.globalAlpha=1;
-  x.restore();panel(col);
+  if(cansado===2&&modo!=='dormido'){ // gota de sudor
+    var d=(t*.35)%1;x.fillStyle='#d6f0ff';var gy2=-150+d*60;
+    x.beginPath();x.moveTo(205,gy2-28);x.quadraticCurveTo(232,gy2+12,205,gy2+14);x.quadraticCurveTo(178,gy2+12,205,gy2-28);x.fill();
+  }
+  x.restore();
 }
 // BUCLE (requestAnimationFrame): elige el modo, acerca 'v' a los valores del modo
 // (transición suave), mueve las pupilas, parpadea cada 2-6 s y dibuja.
 (function bucle(){
   var n=Date.now(),dt=Math.min((n-antes)/1000,.1);antes=n;t+=dt;
-  if(!fijo)modo=ORDEN[Math.floor(t/6)%ORDEN.length];
   var m=M[modo],p=Math.min(1,dt*7),k,i;
+  var nivel=modo==='dormido'?0:cansado;
+  if(nivel){
+    var z={};for(k in m)z[k]=m[k];
+    z.o=m.o*(nivel===2?.85:.95);z.b=nivel===2?-.35:.05;z.e=nivel===2?1.3:.7;
+    z.c=m.c.map(function(q){return q*(nivel===2?.55:.75);});
+    // muy cansado: bostezo de 2,5 s cada 10 s
+    if(nivel===2&&t%10<2.5){z.a=1;z.o=.25;}
+    m=z;
+  }
+  lid+=((nivel===2?.68:nivel===1?.45:0)-lid)*Math.min(1,dt*3);
   for(k in m){if(k==='c')for(i=0;i<3;i++)v.c[i]+=(m.c[i]-v.c[i])*p;else v[k]+=(m[k]-v[k])*p;}
   pm-=dt;if(pm<0){gx=Math.random()*2-1;gy=Math.random()-.5;pm=.8+Math.random()*1.5;}
   var mira=modo==='mirar'?1:.2;
+  if(cara&&modo!=='dormido'){gx=cara[0];gy=cara[1]*.7;mira=1;}
   ox+=((modo==='pensar'?1:gx*mira)-ox)*p;oy+=((modo==='pensar'?-1:gy*mira)-oy)*p;
-  pp-=dt;parp=pp<.18?Math.abs(pp-.09)/.09:1;if(pp<0){pp=2+Math.random()*4;parp=1;}
+  pp-=dt;var dur=nivel===2?.9:nivel===1?.5:.18; // cansado: parpadea más despacio
+  parp=pp<dur?Math.abs(pp-dur/2)/(dur/2):1;if(pp<0){pp=2+Math.random()*(nivel?2:4);parp=1;}
   dibujar('rgb('+Math.round(v.c[0])+','+Math.round(v.c[1])+','+Math.round(v.c[2])+')');
-  marcar();
   requestAnimationFrame(bucle);
 })();
 </script>
