@@ -28,11 +28,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Gato asistente</title>
-<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}#s{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#0f0;font:16px monospace;pointer-events:none;padding:6px;background:rgba(0,0,0,0.5)}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="s">IDLE</div>
 <script>
+var estadoApp='IDLE';
+function setEstado(e){estadoApp=e;var el=document.getElementById('s');if(el)el.textContent=e;var c={'IDLE':'normal','GRABANDO':'escuchar','ENVIANDO':'pensar','PROCESANDO':'pensar','RECIBIENDO_RESPUESTA':'escuchar','REPRODUCIENDO':'hablar','ERROR':'enfadado','CONECTADO':'feliz','DESCONECTADO':'triste'};if(c[e])setModo(c[e]);}
 // o=apertura ojos, f=ceño (+enfado, -pena), r=ojos risueños, b=sonrisa, a=boca abierta, e=orejas caídas
 // TABLA DE MODOS. Para crear un modo nuevo basta con añadir una línea aquí.
 //  pu = tamaño de pupila (0 a 1)      o = apertura de los ojos

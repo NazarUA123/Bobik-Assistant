@@ -44,4 +44,5 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.11.0")
     implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.22")
+    implementation("org.java-websocket:Java-WebSocket:1.5.3")
 }
