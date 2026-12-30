@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Gato asistente</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// ==================== CONFIGURACION ====================
+// Modo principal: mirar (pupilas que se mueven)
+// Descansos: normal (pupilas quietas)
+// Si hay giroscopio/acelerometro: se duerme si no hay movimiento
+// =======================================================
+
+var M={
+  normal:     {pu:0.35,o:1,  f:0,  r:0,b:.5, a:0, e:0,  c:[35,130,255]},
+  mirar:      {pu:0.55,o:1.1,f:0,  r:0,b:.4, a:0, e:-.3,c:[35,130,255]},
+  dormir:     {pu:0.3,o:.05,f:0,  r:0,b:.3, a:0, e:.6,  c:[25,70,150]}
+};
+
+var modo='mirar', fijo=false, v=JSON.parse(JSON.stringify(M.mirar));
+
+function setModo(m){if(M[m]){modo=m;fijo=true;}}
+
+var c=document.getElementById('c'),x=c.getContext('2d'),W,H;
+
+// ==================== GIRÓSCOPO / ACELERÓMETRO ====================
+var movDetectado=false;
+var ultimoTiempoMovimiento=Date.now();
+var TIEMPO_DORMIR=2000; // 2 segundos sin movimiento -> dormir
+
+function iniciarSensores(){
+  if(window.DeviceOrientationEvent){
+    window.addEventListener('deviceorientation', function(e){
+      // Detectar movimiento por cambios en orientación
+      var ahora=Date.now();
+      if(Math.abs(e.alpha||0)>2 || Math.abs(e.beta||0)>2 || Math.abs(e.gamma||0)>2){
+        movDetectado=true;
+        ultimoTiempoMovimiento=ahora;
+        if(modo==='dormir'){ setModo('mirar'); }
+      }
+    }, true);
+  }
+  if(window.DeviceMotionEvent){
+    window.addEventListener('devicemotion', function(e){
+      var aceleracion=e.accelerationIncludingGravity;
+      if(!aceleracion) return;
+      var ahora=Date.now();
+      if(Math.abs(aceleracion.x||0)>1 || Math.abs(aceleracion.y||0)>1 || Math.abs(aceleracion.z||0)>1){
+        movDetectado=true;
+        ultimoTiempoMovimiento=ahora;
+        if(modo==='dormir'){ setModo('mirar'); }
+      }
+    }, true);
+  }
+}
+
+// ==================== FUNCIONES DE DIBUJO ====================
+function circ(cx,cy,r){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();}
+function curva(a,b,cx,cy,d,e){x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(cx,cy,d,e);x.stroke();}
+function corazon(cx,cy,s){
+  x.beginPath();x.moveTo(cx,cy+s);
+  x.bezierCurveTo(cx-s*1.8,cy-s*.1,cx-s*.8,cy-s*1.3,cx,cy-s*.4);
+  x.bezierCurveTo(cx+s*.8,cy-s*1.3,cx+s*1.8,cy-s*.1,cx,cy+s);x.fill();
+}
+function elipse(cx,cy,rx,ry){x.save();x.translate(cx,cy);x.scale(rx,ry);x.beginPath();x.arc(0,0,1,0,Math.PI*2);x.restore();}
+function caja(a,b,w,h,r){
+  r=Math.min(r,w/2,h/2);x.beginPath();x.moveTo(a+r,b);
+  x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);
+  x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();
+}
+function oreja(l){
+  var p=v.e*55;
+  x.beginPath();x.moveTo(l*230,-70);
+  x.lineTo(l*(195+v.e*55),-262+p);
+  x.lineTo(l*65,-208);x.closePath();x.fill();x.stroke();
+}
+function ojo(l,col){
+  var cx=l*100,cy=-45,rx=68,ry=68*v.o*parp;
+  if(ry<9||v.r>.5){
+    x.strokeStyle='#000';x.lineWidth=13;
+    curva(cx-rx,cy+10,cx,cy+(v.r>.5?-65:40),cx+rx,cy+10);return;
+  }
+  x.save();caja(cx-rx*.92,cy-ry*1.1,rx*1.84,ry*2.2,48);x.fillStyle='#fff';x.fill();x.clip();
+  var px=cx+ox*24,py=cy+oy*20;
+  x.fillStyle='#000';
+  if(modo==='amor')corazon(px,py,36+Math.sin(t*7)*4);
+  else{elipse(px,py,v.pu*44+9,ry*.82);x.fill();}
+  x.fillStyle='#e8f6ff';circ(px-17,py-22,12);circ(px+15,py+18,5);
+  if(Math.abs(v.f)>.05){
+    var d=v.f*50*l,y=cy-ry+Math.abs(v.f)*ry*.6;
+    x.fillStyle=col;x.beginPath();x.moveTo(cx-90,cy-200);x.lineTo(cx+90,cy-200);
+    x.lineTo(cx+90,y-d);x.lineTo(cx-90,y+d);x.fill();
+  }
+  x.restore();
+}
+function dibujar(col){
+  x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,W,H);
+  var ver=H>W,s=Math.min((ver?H:W)/760,(ver?W:H)/680);
+  x.translate(W/2,H/2);if(ver)x.rotate(Math.PI/2);x.scale(s,s);
+  x.save();x.translate(0,-35);
+  x.translate(modo==='enfadado'?Math.sin(t*45)*4:0,
+              (modo==='feliz'?-Math.abs(Math.sin(t*6))*20:Math.sin(t*1.8)*6)+15);
+  x.lineCap=x.lineJoin='round';
+  x.fillStyle=x.strokeStyle=col;x.lineWidth=36;
+  oreja(-1);oreja(1);elipse(0,0,260,232);x.fill();
+  ojo(-1,col);ojo(1,col);
+  x.fillStyle='#000';elipse(0,52,20,13);x.fill();
+  x.strokeStyle='#000';x.lineWidth=5;
+  for(var j=-1;j<=1;j++){
+    var w=82+j*24,z=80+j*36-v.b*10;
+    curva(-95,w,-160,w-10,-215,z);curva(95,w,160,w-10,215,z);
+  }
+  x.strokeStyle='#000';x.lineWidth=8;
+  var a=v.a;
+  var y=85,k;
+  x.beginPath();x.moveTo(0,62);x.lineTo(0,y);x.stroke();
+  if(a>.08){
+    x.fillStyle='#000';x.save();x.translate(0,y+18);x.scale(24+a*12,a*38);circ(0,0,1);x.restore();
+  } else {
+    curva(0,y,-25,y+22,-58,y+8-v.b*18);curva(0,y,25,y+22,58,y+8-v.b*18);
+  }
+  x.fillStyle=x.strokeStyle=col;x.lineWidth=10;
+  if(modo==='pensar')for(k=0;k<3;k++)if((t*2)%4>k)circ(245+k*40,-160-k*35,9+k*5);
+  if(modo==='escuchar')for(k=0;k<2;k++){
+    var r=265+((t*50+k*35)%70);
+    x.beginPath();x.arc(0,0,r,-.25,.25);x.stroke();
+    x.beginPath();x.arc(0,0,r,2.89,3.39);x.stroke();
+  }
+  if(modo==='dormido'){x.font='bold 60px sans-serif';for(k=0;k<3;k++){var f=(t*.4+k/3)%1;x.globalAlpha=1-f;x.fillText('z',220+f*90,-140-f*130);}x.globalAlpha=1;}
+  if(modo==='triste'){x.fillStyle='#d6f0ff';var g=(t*.7)%1;circ(-130,45+g*130,13);}
+  if(modo==='enfadado'){x.strokeStyle='#ff1e28';x.lineWidth=14;
+    for(k=0;k<4;k++){x.save();x.translate(275,-215);x.rotate(k*Math.PI/2);curva(12,38,12,12,38,12);x.restore();}}
+  if(modo==='amor')for(k=0;k<3;k++){var q=(t*.4+k/3)%1;x.globalAlpha=1-q;corazon(k%2?-300:300,100-q*300,22);}
+  x.globalAlpha=1;
+  x.restore();
+}
+// ==================== BUCLE PRINCIPAL ====================
+var t=0,antes=Date.now(),ox=0,oy=0,gx=0,gy=0,pm=0,pp=2,parp=1;
+
+iniciarSensores();
+
+function medir(){W=c.width=innerWidth;H=c.height=innerHeight;}
+window.onresize=medir;medir();
+
+(function bucle(){
+  var n=Date.now(),dt=Math.min((n-antes)/1000,.1);antes=n;t+=dt;
+
+  // Si hay sensores y no hay movimiento durante TIEMPO_DORMIR, dormir
+  if(movDetectado && Date.now()-ultimoTiempoMovimiento > TIEMPO_DORMIR){
+    if(modo!=='dormir'){ setModo('dormir'); }
+  }
+
+  // Si no hay sensores disponibles, alternar entre mirar y normal
+  if(!movDetectado && !window.DeviceOrientationEvent && !window.DeviceMotionEvent){
+    if(Math.floor(t/8)%2===0){
+      if(modo!=='mirar')setModo('mirar');
+    } else {
+      if(modo!=='normal')setModo('normal');
+    }
+  }
+
+  var m=M[modo],p=Math.min(1,dt*7),k,i;
+  for(k in m){if(k==='c')for(i=0;i<3;i++)v.c[i]+=(m.c[i]-v.c[i])*p;else v[k]+=(m[k]-v[k])*p;}
+
+  pm-=dt;if(pm<0){gx=Math.random()*2-1;gy=Math.random()-.5;pm=.8+Math.random()*1.5;}
+  var mira=modo==='mirar'?1:.2;
+  ox+=((modo==='pensar'?1:gx*mira)-ox)*p;oy+=((modo==='pensar'?-1:gy*mira)-oy)*p;
+  pp-=dt;parp=pp<.18?Math.abs(pp-.09)/.09:1;if(pp<0){pp=2+Math.random()*4;parp=1;}
+
+  dibujar('rgb('+Math.round(v.c[0])+','+Math.round(v.c[1])+','+Math.round(v.c[2])+')');
+  requestAnimationFrame(bucle);
+})();
+</script>
+</body>
+</html>

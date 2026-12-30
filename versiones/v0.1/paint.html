@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paint - Diseña tu cara de gato (guarda texto)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #111;
+    color: #fff;
+    font-family: system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+
+  /* Barra de herramientas superior */
+  .toolbar {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: rgba(255,255,255,0.08);
+    padding: 12px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(6px);
+    z-index: 10;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 90%;
+    max-width: 800px;
+  }
+
+  .toolbar label {
+    font-size: 12px;
+    opacity: 0.8;
+    margin-right: 6px;
+    white-space: nowrap;
+  }
+
+  .toolbar button {
+    background: #222;
+    border: 1px solid #444;
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .toolbar button:hover { background: #333; border-color: #666; }
+  .toolbar button.active { background: #ffd700; color: #000; border-color: #ffd700; }
+
+  input[type=color] {
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    cursor: pointer;
+    background: none;
+  }
+  input[type=color]::-webkit-color-swatch { border: none; border-radius: 6px; }
+
+  input[type=range] { width: 110px; accent-color: #ffd700; }
+
+  /* Contenedor del canvas centrado */
+  .canvas-wrap {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90vw;
+    height: 70vh;
+    max-width: 900px;
+    max-height: 500px;
+    background: #000;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 16px;
+    box-shadow: 0 0 40px rgba(255,215,0,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  canvas {
+    max-width: 100%;
+    max-height: 100%;
+    cursor: crosshair;
+    display: block;
+  }
+
+  /* Instrucciones */
+  .hint {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 13px;
+    opacity: 0.6;
+    text-align: center;
+    pointer-events: none;
+    line-height: 1.5;
+  }
+
+  .saved {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: #0f0;
+    color: #000;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 100;
+  }
+
+  @media (orientation: portrait) {
+    body { display: flex; align-items: center; justify-content: center; }
+    body::after {
+      content: "Usa en modo HORIZONTAL (landscape)";
+      position: fixed; inset: 0; background: #000; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; z-index: 9999;
+    }
+    .toolbar, .canvas-wrap, .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <label>Color</label>
+  <input type="color" id="colorPicker" value="#ffffff">
+
+  <label>Grosor</label>
+  <input type="range" id="lineWidth" min="1" max="40" value="6">
+
+  <button id="btnEraser" type="button">Borrador</button>
+  <button id="btnClear" type="button">Limpiar</button>
+  <button id="btnSave" type="button">Guardar archivo de texto</button>
+</div>
+
+<div class="canvas-wrap">
+  <canvas id="drawCanvas"></canvas>
+</div>
+
+<div class="hint">Dibuja tu cara de gato con ratón o dedo<br>
+Guarda para descargar un .txt con todos los trazos (coordenadas, color, grosor)<br>
+Yo lo leeré y lo recrearé en Android con Canvas</div>
+<div class="saved" id="saved">¡Archivo de texto guardado!</div>
+
+<script>
+  const canvas = document.getElementById('drawCanvas');
+  const ctx = canvas.getContext('2d');
+  const colorPicker = document.getElementById('colorPicker');
+  const lineWidthInput = document.getElementById('lineWidth');
+  const btnEraser = document.getElementById('btnEraser');
+  const btnClear = document.getElementById('btnClear');
+  const btnSave = document.getElementById('btnSave');
+  const savedMsg = document.getElementById('saved');
+
+  let isDrawing = false;
+  let lastX = 0;
+  let lastY = 0;
+  let currentColor = colorPicker.value;
+  let currentWidth = lineWidthInput.value;
+  let isEraser = false;
+
+  /* Estructura de datos que se guardará en el archivo de texto */
+  let strokes = [];      // todos los trazos terminados
+  let currentStroke = null; // trazo en curso
+
+  // Resolución interna del canvas (coordenadas que se guardarán)
+  const CANVAS_WIDTH = 800;
+  const CANVAS_HEIGHT = 450;
+
+  function resizeCanvas() {
+    canvas.width = CANVAS_WIDTH;
+    canvas.height = CANVAS_HEIGHT;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // Fondo negro
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    // Redibujar todos los trazos guardados
+    redrawAll();
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  function redrawAll() {
+    // Limpiar
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+    strokes.forEach(s => {
+      if (s.points.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(s.points[0].x, s.points[0].y);
+      for (let i = 1; i < s.points.length; i++) {
+        ctx.lineTo(s.points[i].x, s.points[i].y);
+      }
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.width;
+      ctx.globalCompositeOperation = s.eraser ? 'destination-out' : 'source-over';
+      ctx.stroke();
+      ctx.globalCompositeOperation = 'source-over';
+    });
+  }
+
+  // Coordenadas relativas al canvas (escala a resolución interna)
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const scaleX = CANVAS_WIDTH / rect.width;
+    const scaleY = CANVAS_HEIGHT / rect.height;
+    return {
+      x: Math.round((clientX - rect.left) * scaleX),
+      y: Math.round((clientY - rect.top) * scaleY)
+    };
+  }
+
+  function startDraw(e) {
+    isDrawing = true;
+    const p = getPos(e);
+    lastX = p.x;
+    lastY = p.y;
+
+    currentStroke = {
+      color: isEraser ? '#000000' : currentColor,
+      width: isEraser ? Math.max(parseInt(currentWidth), 20) : parseInt(currentWidth),
+      eraser: isEraser,
+      points: [{ x: p.x, y: p.y }]
+    };
+
+    // Dibujar punto inicial
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, currentStroke.width / 2, 0, Math.PI * 2);
+    ctx.fillStyle = currentStroke.color;
+    ctx.globalCompositeOperation = currentStroke.eraser ? 'destination-out' : 'source-over';
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function draw(e) {
+    if (!isDrawing || !currentStroke) return;
+    const p = getPos(e);
+
+    // Agregar punto al trazo actual
+    currentStroke.points.push({ x: p.x, y: p.y });
+
+    // Dibujar segmento
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(p.x, p.y);
+    ctx.strokeStyle = currentStroke.color;
+    ctx.lineWidth = currentStroke.width;
+    ctx.globalCompositeOperation = currentStroke.eraser ? 'destination-out' : 'source-over';
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+
+    lastX = p.x;
+    lastY = p.y;
+  }
+
+  function stopDraw() {
+    if (currentStroke) {
+      strokes.push(currentStroke);
+      currentStroke = null;
+    }
+    isDrawing = false;
+  }
+
+  // Eventos ratón
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', stopDraw);
+  canvas.addEventListener('mouseout', stopDraw);
+
+  // Eventos táctil (evitar scroll)
+  canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDraw(e); }, {passive: false});
+  canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, {passive: false});
+  canvas.addEventListener('touchend', stopDraw);
+
+  // Controles
+  colorPicker.addEventListener('input', () => {
+    currentColor = colorPicker.value;
+    isEraser = false;
+    btnEraser.classList.remove('active');
+  });
+
+  lineWidthInput.addEventListener('input', () => {
+    currentWidth = lineWidthInput.value;
+  });
+
+  btnEraser.addEventListener('click', () => {
+    isEraser = !isEraser;
+    btnEraser.classList.toggle('active');
+  });
+
+  btnClear.addEventListener('click', () => {
+    strokes = [];
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+  });
+
+  // Guardar como archivo de texto (JSON legible)
+  btnSave.addEventListener('click', () => {
+    const exportData = {
+      canvas: { width: CANVAS_WIDTH, height: CANVAS_HEIGHT },
+      background: '#000000',
+      strokes: strokes
+    };
+
+    const texto = JSON.stringify(exportData, null, 2);
+    const blob = new Blob([texto], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.download = 'dibujo-cara-gato.txt';
+    link.href = url;
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+    savedMsg.style.opacity = '1';
+    setTimeout(() => { savedMsg.style.opacity = '0'; }, 2000);
+  });
+</script>
+
+</body>
+</html>
