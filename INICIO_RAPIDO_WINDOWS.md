@@ -4,7 +4,7 @@ Esta guía conserva el sistema Nightly anterior. Para el modo nuevo **móvil →
 
 ## 1. Abrir el panel en el PC
 
-1. En el PC abre **[127.0.0.1:8769](http://127.0.0.1:8769/)**. Si no responde, haz doble clic en `BOBIK_SERVER.bat` dentro de `C:\Users\ROMAN\Desktop\BOBIK CAR\bobik-compilar`. Mantén la consola abierta. Volver a ejecutar el BAT detecta la instancia existente.
+1. En el PC abre **[127.0.0.1:8769](http://127.0.0.1:8769/)**. Si no responde, haz doble clic en `BOBIK_SERVER.bat` dentro de la carpeta del proyecto. Mantén la consola abierta. Volver a ejecutar el BAT detecta la instancia existente.
 2. Para escribir, deja el micrófono apagado. En **Escríbele a Bobik** elige **Leer en voz alta · Local** para que Windows lea literalmente tu mensaje en español, sin clave ni Google. Límite: 320 caracteres y 30 s de audio. Para pedir una respuesta de IA elige **Preguntar a Gemini** (hasta 1.000 caracteres); cada pregunta inicia una consulta nueva que consume cuota.
 3. Marca **Reproducir en el móvil** si quieres que hable el ZTE. Pulsa **Enter** para enviar o **Mayús + Enter** para una línea nueva. También puedes escuchar la respuesta en el navegador aunque el móvil esté desconectado. El panel conserva solo la última respuesta en la página; **Borrar respuesta** libera el audio del navegador. Las preferencias de modo y altavoz se recuerdan en ese navegador.
 4. Para Gemini comprueba si aparece **Clave guardada · Windows**. En caso contrario pulsa **Introducir clave**, usa la de [AI Studio](https://aistudio.google.com/apikey) en el diálogo de Windows y acepta. El servidor verifica la escritura cifrada con DPAPI en `%LOCALAPPDATA%\Bobik\nightly.dpapi` y la carga al iniciar bajo el mismo usuario. No pegues la clave en el chat, terminal o Android.

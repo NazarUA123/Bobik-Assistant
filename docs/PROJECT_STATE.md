@@ -34,3 +34,10 @@ La APK de esta entrega es **debug**, SHA256 `4A21BD8B5624349720C5527A1CBAC56A224
 - Recetas en ucraniano con el modelo real utilizado: no aprobadas; puede devolver inglés o mezcla con ruso. El servidor las rechaza antes de guardarlas. La detección estadística puede rechazar fragmentos muy breves legítimos.
 - Certificado, permisos de micrófono, audio/eco y teclas físicas requieren prueba en cada cliente. Un puerto LAN abierto no acredita validación HTTPS en otro ordenador.
 - Google no se distribuye conectado; no hay cuentas ni conversaciones de desarrollo en el repositorio.
+
+
+## Publicación disponible
+
+Fuentes actuales en https://github.com/NazarUA123/Bobik-Assistant ; APK debug, ZIP y SHA256 en https://github.com/NazarUA123/Bobik-Assistant/releases/tag/v2.10.4-bilingual . Árbol remoto y descargas comprobados. Inicio desde otro equipo: `LAPTOP_QUICKSTART.md`. La entrega no incorpora instalación limpia ni nuevos resultados físicos.
+
+Portada GitHub con póster PNG/SVG2560×1440 y cuatro capturas actuales de demostración en `docs/media/`; procedencia y resolución documentadas.

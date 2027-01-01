@@ -64,7 +64,7 @@ Las claves, cuentas Google, conversaciones, certificados, grabaciones y preferen
 
 ## APK Android y continuidad del trabajo
 
-La entrega prevista es [v2.10.4-bilingual en GitHub Releases](https://github.com/NazarUA123/Bobik-Assistant/releases/tag/v2.10.4-bilingual). Descarga allí la **APK debug** y verifica el SHA256 publicado junto al archivo. Es un cliente Android; no instala el servidor en el portátil. Sigue [la guía de conexión Android](MOBILE_CONNECTION.md) para USB o Wi-Fi HTTPS y crea el emparejamiento de esa instalación.
+La entrega publicada es [v2.10.4-bilingual en GitHub Releases](https://github.com/NazarUA123/Bobik-Assistant/releases/tag/v2.10.4-bilingual). Descarga allí la **APK debug** y verifica el SHA256 publicado junto al archivo. Es un cliente Android; no instala el servidor en el portátil. Sigue [la guía de conexión Android](MOBILE_CONNECTION.md) para USB o Wi-Fi HTTPS y crea el emparejamiento de esa instalación.
 
 Para continuar el desarrollo con un agente, abre la carpeta completa del proyecto y lee primero [AGENTS.md](../AGENTS.md), [el estado](PROJECT_STATE.md), [las últimas entradas del registro](WORKLOG.md) y [los próximos pasos](NEXT_STEPS.md). El producto actual vive en `server2/` y `android/`; las carpetas anteriores conservan referencias históricas.
 

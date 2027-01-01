@@ -1,8 +1,20 @@
 # BOBIK Assistant
 
+![BOBIK — Tu compañero. A tu manera.](docs/media/bobik-poster.png)
+
 Asistente del gato para Android y para PC con teclado y voz. Incluye servidor local, web LAN, Whisper/Piper, español y ucraniano, recetas, compra, avisos, Tiempo y conexión opcional de Google Calendar.
 
 **Para continuar desde otro ordenador:** [guía rápida del portátil](docs/LAPTOP_QUICKSTART.md). **Para agentes:** lee [AGENTS.md](AGENTS.md), [estado](docs/PROJECT_STATE.md), [registro](docs/WORKLOG.md) y [próximos pasos](docs/NEXT_STEPS.md).
+
+## Así se ve BOBIK
+
+Capturas de la interfaz actual, a resolución alta, con datos de **demostración** y sin conversaciones ni ajustes privados. [Ver las cuatro capturas en tamaño completo](docs/media/screenshots/README.md).
+
+| Inicio con el gato original | Voces española y ucraniana |
+|---|---|
+| ![Inicio web de BOBIK — demostración](docs/media/screenshots/01-web-inicio-demo.png) | ![Ajustes de voces y Guardar voz — demostración](docs/media/screenshots/04-voces-bilingues-demo.png) |
+
+[No molestar: gato dormido morado](docs/media/screenshots/03-no-molestar-demo.png) · [Ayuda y teclado](docs/media/screenshots/02-web-ayuda-demo.png) · [Póster editable SVG](docs/media/bobik-poster.svg)
 
 ## Descargar la app Android
 

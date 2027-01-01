@@ -18,3 +18,23 @@ Pareja `installers_impl`/`installers_review`: instaladores raíz `.bat`/`.sh` pa
 Pareja root/`publication_review`: fuente y APK revisadas sin identificar credenciales incrustadas; identificados y excluidos SQLite, DPAPI, clave TLS, grabaciones personales, modelos/cachés/compilaciones. Capturas históricas no revisadas íntegramente se excluyen del paquete, manteniendo documentación textual y assets de la aplicación. Exportador `scripts/prepare_publication.py` respeta ignores, comprueba rutas y rechaza firmas fuertes de secretos. `docs/LAPTOP_QUICKSTART.md` preparado por el revisor, con instalación y continuidad.
 
 README principal actualizado; anterior preservado en `docs/historico/README_PRE_PUBLICACION.md`. Nuevos registros permanentes exigidos por AGENTS.md. La publicación remota y los hashes de descargas se verificarán al terminar la subida; no hay nueva instalación del móvil.
+
+
+### Publicación completada y comprobada
+
+Repositorio: https://github.com/NazarUA123/Bobik-Assistant . Árbol reemplazado por 340 archivos revisados del proyecto; se conserva el historial remoto, sin publicar historia local ni modificar el índice del checkout de desarrollo. El transporte Git detectó incompatibilidad de formato de objetos; se publicó mediante API Git de GitHub, con padre remoto comprobado y actualización sin forzar. Verificados nombres exactos del árbol remoto.
+
+Release pública: https://github.com/NazarUA123/Bobik-Assistant/releases/tag/v2.10.4-bilingual . Incluye APK debug2.10.4-bilingual(26), fuentes ZIP e integridad SHA256. Los tres archivos se descargaron desde sus enlaces definitivos y sus hashes coincidieron. APK SHA256 `4A21BD8B5624349720C5527A1CBAC56A224879B8AD2D61F1119B3FC5A7DF468A`. No se recompiló ni reinstaló el móvil para esta publicación.
+
+La revisión independiente confirmó 340 tamaños/hashes del snapshot y ausencia de firmas fuertes de secretos, rutas privadas excluidas y enlaces de sistema. Se preservaron fuentes Android/servidor/firmware y versiones anteriores presentes; modelos, datos y entornos deben prepararse en el portátil. La entrega termina con documentación de continuidad actualizada. Siguen pendientes instalación limpia, Linux real, pruebas físicas, OAuth Google, recetas ucranianas y firma Android estable; ver NEXT_STEPS.md.
+
+
+## 2027-01-01 — Póster y capturas actuales para GitHub
+
+Petición adicional: capturas recientes de mayor calidad y un póster con lema y gato. Pareja `poster_design`/root: póster original 2560×1440 PNG + SVG editable, gato reproducido desde el asset propio de la aplicación y lema «Tu compañero. A tu manera.». Inspección visual de composición, texto y exportación aprobada. Origen, formatos y regeneración en `docs/media/README.md`; script `scripts/render_poster.mjs`.
+
+Pareja `screenshots_impl`/`screenshots_review`: cuatro capturas de la interfaz actual, estados de demostración explícitos, inicio/ayuda/No molestar/voces. Sin datos ni credenciales personales; las respuestas API se simulan solo durante la captura. Pantallas completas3840×2160 y recorte de voces a escala2; cero errores JavaScript registrados y ninguna escritura de preferencias. Procedencia y limitaciones en `docs/media/screenshots/README.md`; script `server2/frontend/tests/publication-screenshots.mjs`.
+
+README incluye el póster y galería enlazada. Esta actualización es visual/documental y no recompila ni reinstala Android, no modifica voces guardadas ni activa micrófonos. Se incorpora también al ZIP de fuentes de Releases y sus sumas se regeneran; la APK permanece idéntica. Pruebas físicas e instalación limpia permanecen pendientes en NEXT_STEPS.md.
+
+Revisión final independiente de las cuatro PNG aprobada, incluido recorte final de voces1608×1428. Los otros tres lienzos son3840×2160; póster2560×1440. El panel de Ayuda conserva la barra inferior de la interfaz actual; los atajos son legibles.

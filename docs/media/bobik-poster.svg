@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440" role="img" aria-labelledby="title desc">
+  <title id="title">BOBIK — Tu compañero. A tu manera.</title>
+  <desc id="desc">Póster de BOBIK. Habla. Organiza. Acompaña. Español y ucraniano, Android y web. El gato azul original de la aplicación aparece sobre un panel negro con ojos blancos brillantes.</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#faf9f6"/><stop offset="1" stop-color="#f0eef8"/></linearGradient>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#252430"/><stop offset=".55" stop-color="#111119"/><stop offset="1" stop-color="#080a12"/></linearGradient>
+    <radialGradient id="aura"><stop stop-color="#3d63fa" stop-opacity=".36"/><stop offset="1" stop-color="#3d63fa" stop-opacity="0"/></radialGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#48a6ff"/><stop offset=".46" stop-color="#2382ff"/><stop offset="1" stop-color="#246bf3"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#02030a" flood-opacity=".28"/></filter>
+    <filter id="cardShadow" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#27213d" flood-opacity=".07"/></filter>
+    <g id="spark" fill="currentColor"><path d="M0-30C5-8 8-5 30 0 8 5 5 8 0 30-5 8-8 5-30 0-8-5-5-8 0-30Z"/></g>
+    <g id="cat">
+      <!-- Geometría del gato de bobik-original.html: orejas, elipse 260×232, ojos y bigotes. -->
+      <g fill="url(#blue)" stroke="#2382ff" stroke-width="36" stroke-linejoin="round">
+        <path d="M-230-70-195-262-65-208Z"/><path d="M230-70 195-262 65-208Z"/>
+        <ellipse rx="260" ry="232" stroke="none"/>
+      </g>
+      <g fill="#fff"><rect x="-162.56" y="-119.8" width="125.12" height="149.6" rx="48"/><rect x="37.44" y="-119.8" width="125.12" height="149.6" rx="48"/></g>
+      <g fill="#000"><ellipse cx="-94" cy="-45" rx="24.4" ry="55.76"/><ellipse cx="106" cy="-45" rx="24.4" ry="55.76"/></g>
+      <g fill="#e8f6ff"><circle cx="-111" cy="-67" r="12"/><circle cx="-79" cy="-27" r="5"/><circle cx="89" cy="-67" r="12"/><circle cx="121" cy="-27" r="5"/></g>
+      <ellipse cy="52" rx="20" ry="13" fill="#000"/>
+      <g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke-width="5" d="M-95 58Q-160 48-215 39M95 58Q160 48 215 39M-95 82Q-160 72-215 75M95 82Q160 72 215 75M-95 106Q-160 96-215 111M95 106Q160 96 215 111"/>
+        <path stroke-width="8" d="M0 62V85M0 85Q-25 107-58 84M0 85Q25 107 58 84"/>
+      </g>
+    </g>
+  </defs>
+
+  <rect width="2560" height="1440" fill="url(#paper)"/>
+  <g font-family="'Segoe UI', Arial, sans-serif" fill="#202026">
+    <!-- Editorial masthead -->
+    <g transform="translate(112 105)">
+      <rect width="41" height="41" rx="14" fill="#d8cdfa"/>
+      <use href="#spark" transform="translate(20.5 20.5) scale(.38)" color="#383046"/>
+      <text x="61" y="31" font-size="27" font-weight="650" letter-spacing="3.3">UN POCO DE COMPAÑÍA.</text>
+    </g>
+    <text x="102" y="465" font-size="300" font-weight="750" letter-spacing="-19">BOBIK</text>
+    <text x="115" y="622" font-size="90" font-weight="600" letter-spacing="-4">Tu compañero.</text>
+    <text x="115" y="727" font-size="90" font-weight="600" letter-spacing="-4">A tu manera.</text>
+    <text x="118" y="841" font-size="36" fill="#676572" letter-spacing="-.4">Habla. Organiza. Acompaña.</text>
+
+    <!-- Three material surfaces with original line icons -->
+    <g transform="translate(112 930)" filter="url(#cardShadow)">
+      <rect width="340" height="212" rx="44" fill="#e4dcf7"/>
+      <g transform="translate(35 32)" stroke="#4c4164" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="0" width="22" height="34" rx="11"/><path d="M5 24v2a23 23 0 0 0 46 0v-2M28 49v11M17 60h22"/></g>
+      <text x="34" y="158" font-size="32" font-weight="600">Conversación</text>
+      <path d="m286 146 14-14m-14 0h14v14" fill="none" stroke="#4c4164" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(472 930)" filter="url(#cardShadow)">
+      <rect width="340" height="212" rx="44" fill="#edf0c9"/>
+      <g transform="translate(35 32)" stroke="#545a32" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="7" width="52" height="49" rx="12"/><path d="M14 0v14M40 0v14M1 23h52m-38 14 9 8 16-16"/></g>
+      <text x="34" y="158" font-size="32" font-weight="600">Tus avisos</text>
+      <path d="m286 146 14-14m-14 0h14v14" fill="none" stroke="#545a32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(832 930)" filter="url(#cardShadow)">
+      <rect width="340" height="212" rx="44" fill="#d8eafb"/>
+      <g transform="translate(35 32)" stroke="#36556c" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 55V27a15 15 0 0 1 0-30 16 16 0 0 1 30 0 15 15 0 0 1 0 30v28ZM13 43h29"/></g>
+      <text x="34" y="158" font-size="32" font-weight="600">Recetas y más</text>
+      <path d="m286 146 14-14m-14 0h14v14" fill="none" stroke="#36556c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- The actual BOBIK character, presented as the hero -->
+    <rect x="1276" y="88" width="1172" height="1264" rx="144" fill="url(#night)"/>
+    <rect x="1277" y="89" width="1170" height="1262" rx="143" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2"/>
+    <ellipse cx="1862" cy="730" rx="590" ry="565" fill="url(#aura)"/>
+    <g fill="none" stroke="#b9c7ff" stroke-width="1.5"><ellipse cx="1862" cy="713" rx="463" ry="469" opacity=".14"/><ellipse cx="1862" cy="713" rx="510" ry="516" opacity=".065"/></g>
+    <circle cx="1463" cy="474" r="8" fill="#c7b9f9"/>
+    <circle cx="2267" cy="930" r="7" fill="#b8d7ff"/>
+    <use href="#spark" transform="translate(2259 329) scale(.79) rotate(8)" color="#e3e9ab"/>
+    <use href="#spark" transform="translate(1437 1024) scale(.45) rotate(-15)" color="#b6b7f9"/>
+    <g transform="translate(1689 161)">
+      <rect width="348" height="66" rx="33" fill="#fff" fill-opacity=".065" stroke="#fff" stroke-opacity=".09"/>
+      <circle cx="31" cy="33" r="6" fill="#cfecaa"/>
+      <text x="51" y="42" fill="#eeeaf7" font-size="23" font-weight="600" letter-spacing="2.1">HOLA, SOY BOBIK.</text>
+    </g>
+    <g transform="translate(1862 735) scale(1.68)" filter="url(#shadow)"><use href="#cat"/></g>
+    <g transform="translate(1551 1166)">
+      <rect width="622" height="97" rx="48.5" fill="#e6ddff"/>
+      <text x="49" y="62" font-size="36" font-weight="600" fill="#372c4c" letter-spacing="-.7">¿Qué hacemos hoy?</text>
+      <g transform="translate(526 27)" stroke="#372c4c" stroke-width="3.6" stroke-linecap="round"><path d="M0 15v13M11 6v31M22 0v43M33 9v25M44 16v11"/></g>
+    </g>
+
+    <!-- Quiet footer -->
+    <path d="M116 1224h1053" stroke="#d4d1dc" stroke-width="1.5"/>
+    <text x="116" y="1295" font-size="28" fill="#5d5969">Español · Українська</text>
+    <text x="1168" y="1295" font-size="28" fill="#5d5969" text-anchor="end">Android · Web</text>
+  </g>
+</svg>

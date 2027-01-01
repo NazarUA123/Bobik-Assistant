@@ -1,0 +1,46 @@
+{
+  "captured_at": "2027-01-01T13:59:43.760Z",
+  "source": "server2/frontend current source via localhost:3000",
+  "mode": "demonstration: every API response intercepted with clean fixtures",
+  "viewport": "1920x1080 CSS px; voices cropped from 1920x1500",
+  "device_scale_factor": 2,
+  "real_backend_contacted": false,
+  "microphone_opened": false,
+  "audio_generated": false,
+  "settings_saved": false,
+  "errors": [],
+  "requests": [
+    {
+      "path": "/api/web/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/web/state",
+      "method": "GET"
+    },
+    {
+      "path": "/api/chat/history",
+      "method": "GET"
+    },
+    {
+      "path": "/api/settings",
+      "method": "GET"
+    },
+    {
+      "path": "/api/chat/history",
+      "method": "GET"
+    },
+    {
+      "path": "/api/voice/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/calendar/google/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/voice/wakeword/calibration",
+      "method": "GET"
+    }
+  ]
+}

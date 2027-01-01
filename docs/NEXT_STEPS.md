@@ -2,14 +2,11 @@
 
 Actualizado: 2027-01-01.
 
-## Publicación en curso
+## Publicación completada
 
-- Terminar y revisar instaladores `.bat`/`.sh` del servidor actual.
-- Exportar copia limpia del proyecto, sin claves, datos, modelos ni compilaciones; revisar fuentes y APK.
-- Validar instaladores, construir frontend y comprobar paquete de fuentes.
-- Sustituir contenido de la rama principal de GitHub conservando su historial.
-- Publicar APK debug 2.10.4-bilingual(26) y SHA256 en Releases; verificar contenido remoto.
-- Registrar resultado y limitaciones en `WORKLOG.md` y actualizar esta lista.
+Fuentes publicadas y árbol remoto comprobado. Instaladores `.bat`/`.sh`, AGENTS.md y guía para portátil incluidos. Release [v2.10.4-bilingual](https://github.com/NazarUA123/Bobik-Assistant/releases/tag/v2.10.4-bilingual) publicada con APK debug, ZIP de fuentes y sumas SHA256; descargas verificadas. Póster y cuatro capturas actuales de demostración incorporados al README y fuentes. No quedan acciones de publicación pendientes para esta tarea.
+
+Para continuar desde el portátil, empieza por `LAPTOP_QUICKSTART.md`. Lo que requiere pruebas en el equipo de destino sigue en la lista siguiente.
 
 ## Producto pendiente
 
