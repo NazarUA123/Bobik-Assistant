@@ -1,12 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import {
-  Plus, PlusCircle, Mic, Volume2, Settings, Bot, Monitor, Shield,
-  Database, History, Wifi, AlertTriangle, CheckCircle, X,
-  Play, Save, Copy, Send, LayoutDashboard, Trash2, Edit3,
-  Globe, Brain, MicOff, VolumeX, Smartphone, Terminal, Cpu,
-  HardDrive, Wifi as WifiIcon, Lock, Key, Command,
-  ArrowRight, ChevronRight, ArrowLeft, Search, Filter,
-  User, ShieldCheck, RefreshCw, AlertCircle, Eye, EyeOff,
+  AlertCircle, Bot, Brain, CheckCircle, Command, Eye, EyeOff,
+  Globe, LayoutDashboard, Mic, MicOff, Plus, Search, Send,
+  Settings, Terminal, Trash2, Volume2, VolumeX,
 } from 'lucide-react'
 import * as api from './services/api'
 
@@ -177,8 +173,6 @@ function SetupWizard({ onComplete }) {
     setLoading(true)
     try {
       await api.saveConfig({
-        ollama_url: form.endpoint,
-        ollama_model: selectedModel,
         gpu_selection: 0,
         providers: [
           {
@@ -396,6 +390,7 @@ function ChatPage() {
   const [providers, setProviders] = useState([])
   const [activeProvider, setActiveProvider] = useState(null)
   const [voiceEnabled, setVoiceEnabled] = useState(false)
+  const recorder = useRef(null)
   const [ttsEnabled, setTtsEnabled] = useState(false)
   const messagesEndRef = useRef(null)
   const [configChecked, setConfigChecked] = useState(false)
@@ -404,6 +399,14 @@ function ChatPage() {
     loadProviders()
     loadHistory()
     setConfigChecked(true)
+    return () => {
+      if (recorder.current) {
+        recorder.current.onstop = null
+        recorder.current.stream.getTracks().forEach(t => t.stop())
+        recorder.current = null
+      }
+      window.speechSynthesis?.cancel()
+    }
   }, [])
 
   function scrollToBottom() {
@@ -433,9 +436,10 @@ function ChatPage() {
 
   async function sendMessage(e) {
     e.preventDefault()
-    if (!input.trim()) return
+    if (loading || !input.trim()) return
 
     const userMsg = { role: 'user', content: input }
+    const replyId = `reply-${Date.now()}`
     setMessages((prev) => [...prev, { ...userMsg, id: Date.now() }])
     setInput('')
     setLoading(true)
@@ -443,56 +447,30 @@ function ChatPage() {
 
     try {
       const res = await api.chat(
-        [...messages, userMsg],
+        [...messages.filter(m => !m.failed), userMsg],
         sessionId,
         0.7,
         null
       )
-      if (!res.ok) throw new Error('Error en el chat')
-
-      const reader = res.body.getReader()
-      const decoder = new TextDecoder()
+      if (!res.ok) throw new Error((await res.json()).detail || 'Error en el chat')
       let assistantText = ''
-
-      setMessages((prev) => [...prev, { role: 'assistant', content: '', id: Date.now() + 1 }])
-
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        const chunk = decoder.decode(value, { stream: true })
-        const lines = chunk.split('\n')
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            const content = line.slice(6)
-            assistantText += content
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.role === 'assistant' && m.id === Date.now() + 1 ? { ...m, content: assistantText } : m
-              )
-            )
-            scrollToBottom()
-          }
-        }
+      setMessages(prev => [...prev, { role: 'assistant', content: '', id: replyId }])
+      for await (const text of api.chatText(res)) {
+        assistantText += text
+        const content = assistantText
+        setMessages(prev => prev.map(m => m.id === replyId ? { ...m, content } : m))
+        scrollToBottom()
       }
-
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.role === 'assistant' && m.content === assistantText ? { ...m, id: Date.now() + 2 } : m
-        )
-      )
 
       if (ttsEnabled && assistantText.trim()) {
         try {
-          const blob = await api.synthesizeTTS(assistantText)
-          const url = URL.createObjectURL(blob)
-          const audio = new Audio(url)
-          audio.play()
+          speak(assistantText)
         } catch (e) {
           console.error('TTS error', e)
         }
       }
     } catch (err) {
-      setMessages((prev) => [...prev, { role: 'assistant', content: `❌ Error: ${err.message}`, id: Date.now() + 3 }])
+      setMessages(prev => [...prev.filter(m => m.id !== replyId), { role: 'assistant', failed: true, content: `❌ Error: ${err.message}`, id: replyId }])
     } finally {
       setLoading(false)
       scrollToBottom()
@@ -500,40 +478,63 @@ function ChatPage() {
   }
 
   async function toggleMic() {
+    if (recorder.current) {
+      if (recorder.current.state === 'recording') recorder.current.stop()
+      return
+    }
+    let stream
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const mediaRecorder = new MediaRecorder(stream)
+      recorder.current = mediaRecorder
+      setVoiceEnabled(true)
       const chunks = []
       mediaRecorder.ondataavailable = (e) => chunks.push(e.data)
       mediaRecorder.onstop = async () => {
         stream.getTracks().forEach(t => t.stop())
-        const blob = new Blob(chunks, { type: 'audio/wav' })
-        const arrayBuffer = await blob.arrayBuffer()
-        const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)))
+        setVoiceEnabled(false)
+        recorder.current = null
         try {
+          const ctx = new OfflineAudioContext(1, 16000 * 6, 16000)
+          const audio = await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer())
+          const pcm = Int16Array.from(audio.getChannelData(0), x => Math.max(-1, Math.min(1, x)) * 32767)
+          const bytes = new Uint8Array(pcm.buffer)
+          let raw = ''
+          for (let i = 0; i < bytes.length; i += 8192) raw += String.fromCharCode(...bytes.subarray(i, i + 8192))
+          const base64 = btoa(raw)
           const res = await api.transcribeSTT(base64)
           if (res.text) {
             setInput(res.text)
           }
         } catch (e) {
-          console.error('STT error', e)
+          alert(e.message)
         }
       }
       mediaRecorder.start()
-      setTimeout(() => mediaRecorder.stop(), 5000)
+      setTimeout(() => { if (mediaRecorder.state === 'recording') mediaRecorder.stop() }, 5000)
     } catch (e) {
+      stream?.getTracks().forEach(t => t.stop())
+      recorder.current = null
+      setVoiceEnabled(false)
       alert('No se pudo acceder al micrófono')
     }
   }
 
+  function speak(text) {
+    if (!window.speechSynthesis) return alert('Este navegador no dispone de síntesis de voz')
+    const speech = new SpeechSynthesisUtterance(text)
+    speech.lang = 'es-ES'
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(speech)
+  }
+
   async function speakLastMessage() {
+    setTtsEnabled(!ttsEnabled)
+    if (ttsEnabled) return window.speechSynthesis?.cancel()
     const last = messages[messages.length - 1]
     if (last && last.role === 'assistant') {
       try {
-        const blob = await api.synthesizeTTS(last.content)
-        const url = URL.createObjectURL(blob)
-        const audio = new Audio(url)
-        audio.play()
+        speak(last.content)
       } catch (e) {
         console.error('TTS error', e)
       }
@@ -553,11 +554,11 @@ function ChatPage() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant="success">Conectado</Badge>
+          <Badge variant={activeProvider ? 'success' : 'warning'}>{activeProvider ? 'Configurado' : 'Sin proveedor'}</Badge>
           <Button onClick={toggleMic} className={voiceEnabled ? 'bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 text-xs' : 'bg-dark-800 text-gray-300 hover:bg-dark-700 px-3 py-1.5 text-xs'}>
             {voiceEnabled ? (
               <>
-                <MicOff className="w-3 h-3 mr-1" /> Mic OFF
+                <MicOff className="w-3 h-3 mr-1" /> Detener
               </>
             ) : (
               <>
@@ -576,7 +577,13 @@ function ChatPage() {
               </>
             )}
           </Button>
-          <Button onClick={async () => { await api.resetChat(sessionId); setMessages([]); loadHistory() }} className="px-3 py-1.5 text-xs bg-dark-800 text-gray-300 hover:bg-dark-700">
+          <Button disabled={loading} onClick={async () => {
+            if (!window.confirm('¿Borrar el historial de esta conversación?')) return
+            setLoading(true)
+            try { await api.resetChat(sessionId); setMessages([]) }
+            catch (e) { alert(e.message) }
+            finally { setLoading(false) }
+          }} className="px-3 py-1.5 text-xs bg-dark-800 text-gray-300 hover:bg-dark-700">
             Nuevo chat
           </Button>
         </div>
@@ -589,10 +596,10 @@ function ChatPage() {
             <p>Escribe tu primer mensaje para comenzar</p>
           </div>
         )}
-        {messages.map((msg, i) => (
-          <div key={i || msg.id} className={`mb-4 ${msg.role === 'user' ? 'text-right' : 'text-left'}`}>
-            <div className={`inline-block rounded-xl p-3 max-w-[80%] ${
-              msg.role === 'user' ? 'bg-bobik-600 text-white' : 'bg-dark-800 text-gray-900 border border-dark-700'
+        {messages.map(msg => (
+          <div key={msg.id} className={`mb-4 ${msg.role === 'user' ? 'text-right' : 'text-left'}`}>
+            <div className={`inline-block rounded-xl p-3 max-w-[80%] whitespace-pre-wrap break-words text-left ${
+              msg.role === 'user' ? 'bg-bobik-600 text-white' : 'bg-dark-800 text-gray-100 border border-dark-700'
             }`}>
               {msg.content}
             </div>

@@ -18,9 +18,7 @@ if %ERRORLEVEL% EQU 0 (
     echo   Ollama ya está ejecutándose.
 ) else (
     echo   Iniciando Ollama...
-    start /b "" "C:\Users\ROMAN\AppData\Local\Programs\Ollama\ollama.exe" serve
-    timeout /t 5 >nul
-    echo   Ollama iniciado.
+    where ollama >nul 2>&1 && start /b "" ollama serve
 )
 echo.
 
@@ -36,7 +34,7 @@ echo.
 
 REM 3. Instalar dependencias del backend
 echo [3/4] Instalando dependencias del backend...
-pip install -r "src\backend\requirements.txt" >nul 2>&1
+python -m pip install -q -r "src\backend\requirements.txt" || exit /b 1
 echo   Dependencias listas.
 echo.
 
@@ -44,20 +42,28 @@ REM 4. Iniciar backend y frontend
 echo [4/4] Iniciando BOBIK...
 echo.
 
-REM Verificar si el puerto 8001 está libre
-netstat -ano | findstr ":8001" >nul 2>&1
+REM Consultar solo los puertos locales en escucha.
+powershell -NoProfile -Command "if (Get-NetTCPConnection -State Listen -LocalPort 8001 -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }"
 if %ERRORLEVEL% NEQ 0 (
     echo   Iniciando backend en http://127.0.0.1:8001...
     start /b "" ".venv\Scripts\python.exe" -m uvicorn src.backend.main:app --host 127.0.0.1 --port 8001
 ) else (
-    echo   Backend ya está ejecutándose en el puerto 8001.
+    echo   Puerto 8001 ocupado. Se conserva el proceso existente.
 )
 
 timeout /t 3 >nul
 
 echo   Iniciando frontend en http://localhost:3000...
 cd /d "%PROJECT_DIR%\src\frontend"
-start /b "" cmd /c "npm run dev"
+powershell -NoProfile -Command "if (Get-NetTCPConnection -State Listen -LocalPort 3000 -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }"
+if errorlevel 1 (
+    if not exist node_modules\.bin\vite.cmd (
+        call npm ci || exit /b 1
+    )
+    start /b "" cmd /c "npm run dev -- --strictPort"
+) else (
+    echo   Puerto 3000 ocupado. Se conserva el proceso existente.
+)
 
 echo.
 echo ========================================

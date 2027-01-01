@@ -1,30 +1,22 @@
 #!/bin/bash
 # ==============================================================================
 # Script de despliegue automático: CatFaceApp en servidor ZimaOS
-# Servidor: 192.168.0.240 | Usuario: Xata | Contraseña: simkiv
-# ==============================================================================
+# Perfil privado de OpenSSH: consulta docs/despliegue-privado.md.
+set -euo pipefail
+umask 077
 
-set -e
-
-SERVER="192.168.0.240"
-USER="Xata"
-PASS="simkiv"
-REMOTE_DIR="/tmp/CatFaceApp"  # Usamos /tmp porque /DATA es de root y no se puede escribir sin sudo
-LOCAL_ANDROID_DIR="android"
-TARBALL="/tmp/catface_android.tar.gz"
+host=${BOBIK_SSH_HOST:-bobik-zima}
+if [[ ! $host =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]; then
+    echo 'Alias SSH no válido.' >&2
+    exit 1
+fi
+ssh_cmd=(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 "$host")
+LOCAL_ANDROID_DIR=android
 
 echo "============================================================"
 echo "  Despliegue de CatFaceApp en servidor ZimaOS"
 echo "============================================================"
 echo ""
-
-# Verificar que sshpass está instalado
-if ! command -v sshpass &> /dev/null; then
-    echo "ERROR: sshpass no está instalado. Instálalo con:"
-    echo "  sudo apt install sshpass   (Ubuntu/Debian)"
-    echo "  sudo dnf install sshpass   (RHEL/Fedora)"
-    exit 1
-fi
 
 # Verificar que el proyecto existe localmente
 if [ ! -d "$LOCAL_ANDROID_DIR" ]; then
@@ -34,27 +26,25 @@ if [ ! -d "$LOCAL_ANDROID_DIR" ]; then
 fi
 
 echo "[1/6] Creando paquete del proyecto Android..."
-rm -f "$TARBALL"
-tar czf "$TARBALL" "$LOCAL_ANDROID_DIR"
+TARBALL=$(mktemp)
+trap 'rm -f -- "$TARBALL"' EXIT
+tar --exclude=build --exclude=.gradle --exclude=.idea --exclude=.git \
+    --exclude=local.properties --exclude='*.local.properties' --exclude='.env*' \
+    --exclude='*.jks' --exclude='*.keystore' --exclude='*.key' --exclude='*.pem' \
+    --exclude='*.p12' --exclude='*.pfx' --exclude='secrets.*' --exclude='*.dpapi' \
+    --exclude='credentials.json' --exclude='*.local.*' -czf "$TARBALL" "$LOCAL_ANDROID_DIR"
 echo "   Paquete creado: $TARBALL"
 
 echo ""
 echo "[2/6] Conectando al servidor y preparando directorio remoto..."
-SSH_CMD="sshpass -p '$PASS' ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 $USER@$SERVER"
+REMOTE_DIR=$("${ssh_cmd[@]}" 'umask 077; mktemp -d /tmp/CatFaceApp.XXXXXXXXXX')
+[[ $REMOTE_DIR =~ ^/tmp/CatFaceApp\.[a-zA-Z0-9]+$ ]] || exit 1
+echo "[3/6] Enviando el paquete..."
+"${ssh_cmd[@]}" "cd $REMOTE_DIR && tar xzf -" < "$TARBALL"
 
-# Crear directorio remoto en /tmp (Xata tiene permisos de escritura ahí)
-$SSH_CMD "rm -rf $REMOTE_DIR && mkdir -p $REMOTE_DIR"
-echo "   Directorio remoto creado: $REMOTE_DIR"
-
-echo ""
-echo "[3/6] Subiendo el proyecto al servidor..."
-# Subir el tarball y descomprimirlo en el servidor
-cat "$TARBALL" | $SSH_CMD "cd $REMOTE_DIR && tar xzf -"
-echo "   Proyecto subido y descomprimido."
-
-echo ""
 echo "[4/6] Configurando entorno y compilando el APK..."
-$SSH_CMD "
+"${ssh_cmd[@]}" "
+set -e
 cd $REMOTE_DIR/android
 
 # Configurar variables de entorno para esta sesión
@@ -76,7 +66,7 @@ chmod +x gradlew
 
 echo ""
 echo "[5/6] Verificando que el APK se generó..."
-$SSH_CMD "ls -la $REMOTE_DIR/android/app/build/outputs/apk/debug/"
+"${ssh_cmd[@]}" "ls -la $REMOTE_DIR/android/app/build/outputs/apk/debug/"
 
 echo ""
 echo "[6/6] Listo para instalar en el móvil"
@@ -93,6 +83,6 @@ echo "  adb devices"
 echo "  adb install $REMOTE_DIR/android/app/build/outputs/apk/debug/app-debug.apk"
 echo ""
 echo "Para descargar el APK a tu PC local:"
-echo "  scp $USER@$SERVER:$REMOTE_DIR/android/app/build/outputs/apk/debug/app-debug.apk ./"
+echo "  scp $host:$REMOTE_DIR/android/app/build/outputs/apk/debug/app-debug.apk ./"
 echo ""
 echo "============================================================"

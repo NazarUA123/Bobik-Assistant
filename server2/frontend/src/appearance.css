@@ -1,0 +1,156 @@
+/* Web interpretation of Apple's Liquid Glass: navigation floats above readable content.
+   https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass */
+:root[data-theme] {
+  --a-text:#202e40; --a-muted:#526276; --a-bg:#eaf0f5; --a-panel:#f8fafc;
+  --a-soft:#e4ecf4; --a-line:#bac8d8; --a-accent:#175bb1; --a-on-accent:#fff;
+  --a-focus:#075fc7; --a-glass:rgba(246,250,255,.7); --a-content:rgba(250,252,255,.83);
+  --a-shine:rgba(255,255,255,.92); --a-shadow:rgba(37,57,84,.17);
+  --a-sky:#a9c6e1; --a-warm:#eddbc6; --a-bottom:#b7c8d7;
+  color:var(--a-text); background:var(--a-bg); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+:root[data-theme=dark] {
+  --a-text:#edf3fc; --a-muted:#b0bfd1; --a-bg:#0e1520; --a-panel:#182331;
+  --a-soft:#26374b; --a-line:#465a72; --a-accent:#a8d4ff; --a-on-accent:#10243b;
+  --a-focus:#b0ddff; --a-glass:rgba(26,40,58,.78); --a-content:rgba(20,31,46,.87);
+  --a-shine:rgba(215,234,255,.24); --a-shadow:rgba(0,5,17,.4);
+  --a-sky:#294663; --a-warm:#4a3c40; --a-bottom:#111e30;
+}
+:root[data-theme] body {color:var(--a-text); background:var(--a-bg)}
+:root[data-theme] :is(button,input,select,textarea) {color:var(--a-text); border-color:var(--a-line)}
+:root[data-theme] :is(button,input,select,textarea) {background-color:var(--a-panel)}
+:root[data-theme] button:hover {background-color:var(--a-soft)}
+:root[data-theme] :is(input,textarea)::placeholder {color:var(--a-muted); opacity:1}
+:root[data-theme] option {background:var(--a-panel); color:var(--a-text)}
+:root[data-theme] a {color:var(--a-accent)}
+:root[data-theme] :is(button,input,select,textarea,summary,a):focus-visible {
+  outline:3px solid var(--a-focus); outline-offset:4px;
+}
+:root[data-theme] :is(.app main,.app aside,.app header,.bobik-web,.web-header,.web-layout nav,.web-dock) {
+  background:var(--a-bg); color:var(--a-text); border-color:var(--a-line);
+}
+:root[data-theme] :is(.settings-page section,.google-calendar,.calendar-events article,.web-settings section,
+  .web-messages article,.recipe-step,.ingredients>div,.agenda-rows article,.composer,.user .message-content) {
+  color:var(--a-text); background:var(--a-panel); border-color:var(--a-line);
+}
+:root[data-theme] :is(.muted,.hint,.connection,.eyebrow,.brand small,.brand strong span,.sidebar-label,.local-badge,
+  .welcome p,.message-brand small,.message-actions small,.composer-footer,.settings-page label,.section-title p,
+  .calendar-muted,.web-muted,.hero-copy p,.web-settings p,.weather-card p,.search-results p,.pair-card p,
+  .web-tiles span,.web-messages article small,.calendar-eyebrow,.catalog small) {color:var(--a-muted)}
+:root[data-theme] :is(.assistant .message-content,.conversation>button:first-child,.sidebar-bottom>button,
+  .suggestions button,.quiet,.status-grid,.composer select,.web-eyebrow,.drum,.recipe-step>span,.ingredients>div>span) {color:var(--a-text)}
+:root[data-theme] :is(.conversation.active,.sidebar-bottom>button.active,.web-layout nav button[aria-current=page],
+  .web-messages article.user,.message-content :not(pre)>code) {background:var(--a-soft); color:var(--a-text)}
+:root[data-theme] :is(.primary,.send,.bobik-web .web-primary) {
+  background:var(--a-accent); color:var(--a-on-accent); border-color:transparent;
+}
+:root[data-theme] :is(.primary,.send,.bobik-web .web-primary):hover {filter:brightness(1.08)}
+:root[data-theme] :is(.new-chat,.provider-pill,.avatar,.catalog .selected,.setup-hint) {
+  color:var(--a-accent); background:var(--a-soft); border-color:var(--a-line);
+}
+:root[data-theme] :is(.brand,.quiet,.conversation>button,.sidebar-bottom>button,.composer textarea,.composer select) {background:transparent}
+:root[data-theme] .message-content pre {color:var(--a-text); background:var(--a-bg); border-color:var(--a-line)}
+:root[data-theme] :is(.message-content td,.message-content th,.sidebar-bottom,.shopping-rows li,.shortcut-list>div) {border-color:var(--a-line)}
+:root[data-theme] .suggestions button {background:var(--a-panel); border-color:var(--a-line)}
+:root[data-theme] .bobik-web {--ink:var(--a-text); --dim:var(--a-muted); --mint:var(--a-accent); --blue:var(--a-accent)}
+:root[data-theme] .bobik-web :is(input,select) {background:var(--a-panel)}
+:root[data-theme] .bobik-web kbd {color:inherit; border-color:var(--a-line)}
+:root[data-theme] .bobik-web :focus-visible {box-shadow:none}
+:root[data-theme] :is(.web-tiles>button,.saved-recipe,.weather-card) {background:var(--a-panel)!important; border-color:var(--a-line)!important}
+:root[data-theme] .cat-orbit {background:radial-gradient(ellipse,#243c50,#101820 75%); border-color:var(--a-line)}
+:root[data-theme] .web-note {background:var(--a-soft); color:var(--a-text); border-color:var(--a-line)}
+:root[data-theme=light] :is(.error,.web-error,.calendar-error) {background:#fff0f2; color:#8e2139; border-color:#bf687a}
+:root[data-theme] .bobik-web [aria-pressed=true] {color:var(--a-accent); border-color:var(--a-accent)}
+
+/* Appearance preferences: native controls retain keyboard and screen-reader behavior. */
+.appearance-settings {margin:25px 0; padding:25px; border:1px solid var(--a-line); border-radius:24px; background:var(--a-panel)}
+.appearance-heading {display:flex; align-items:center; gap:15px; margin-bottom:25px}
+.appearance-heading h2 {margin:0 0 5px}
+.appearance-heading p,.appearance-help,.appearance-notice {margin:0; color:var(--a-muted); font-size:12px; line-height:1.6}
+.appearance-icon {display:grid; place-items:center; flex-shrink:0; width:48px; height:48px; border-radius:16px; color:var(--a-accent); font-size:32px; background:var(--a-soft); border:1px solid var(--a-line)}
+.appearance-settings fieldset {min-width:0; border:0; padding:0; margin:20px 0}
+.appearance-settings legend {font-size:13px; font-weight:600; margin-bottom:12px}
+.appearance-options {display:grid; grid-template-columns:1fr 1fr; gap:14px}
+:root[data-theme] .appearance-choice {position:relative; display:grid; grid-template-columns:20px 1fr; align-content:start; align-items:center; gap:9px; margin:0; padding:14px; border:1px solid var(--a-line); border-radius:18px; cursor:pointer; color:var(--a-text)}
+.appearance-choice input {grid-row:2; margin:0; accent-color:var(--a-accent)}
+.appearance-choice strong {grid-row:2; font-size:14px; font-weight:600}
+.appearance-choice small {grid-column:1/-1; color:var(--a-muted); font-size:12px; line-height:1.5}
+.appearance-choice:has(:checked),.appearance-color:has(:checked) {border-color:var(--a-accent); box-shadow:inset 0 0 0 1px var(--a-accent)}
+.appearance-swatch {grid-column:1/-1; display:flex; flex-direction:column; align-items:end; gap:7px; height:80px; border-radius:11px; padding:13px; overflow:hidden; background:linear-gradient(120deg,var(--a-sky),var(--a-warm))}
+.appearance-swatch i {width:60%; height:11px; border-radius:6px; background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.75); box-shadow:0 3px 7px #23364a1a}
+.appearance-swatch i:nth-child(2) {align-self:start; width:72%; background:#cce7ffb3}
+.swatch-classic {background:var(--a-soft)}
+.swatch-classic i {background:var(--a-panel); border-color:var(--a-line); box-shadow:none; border-radius:3px}
+.appearance-colors {display:flex; flex-wrap:wrap; gap:12px}
+:root[data-theme] .appearance-color {display:flex; flex-direction:row; align-items:center; gap:10px; margin:0; padding:12px 17px; border:1px solid var(--a-line); border-radius:30px; color:var(--a-text); cursor:pointer; font-size:14px}
+.appearance-color input {margin:0; accent-color:var(--a-accent)}
+.appearance-color>span {font-size:20px; line-height:1}
+:root[data-theme] .appearance-reduce {display:flex; flex-direction:row; align-items:center; gap:10px; font-size:13px; margin:24px 0 8px; color:var(--a-text); cursor:pointer}
+.appearance-reduce input {flex-shrink:0; accent-color:var(--a-accent)}
+.appearance-notice {margin-top:16px; min-height:1.6em}
+
+/* Soft ambient scenery and a single, bounded glass shell, inspired by the supplied image. */
+:root[data-appearance=glass] body {
+  background:radial-gradient(ellipse at 78% 34%,var(--a-warm),transparent 53%),
+    radial-gradient(ellipse at 12% 10%,var(--a-sky),transparent 63%),
+    linear-gradient(145deg,var(--a-bg),var(--a-bottom));
+  background-attachment:fixed;
+}
+:root[data-appearance=glass] .app {
+  margin:24px auto; width:calc(100% - 48px); max-width:1560px; height:calc(100dvh - 48px);
+  border:1px solid var(--a-shine); border-radius:30px; background:var(--a-glass);
+  box-shadow:inset 0 1px 0 var(--a-shine),0 28px 85px var(--a-shadow);
+  backdrop-filter:blur(30px) saturate(125%); -webkit-backdrop-filter:blur(30px) saturate(125%);
+}
+:root[data-appearance=glass] :is(.app main,.app aside,.app header) {background:transparent}
+:root[data-appearance=glass] .app aside {padding-top:30px; border-right-color:var(--a-shine)}
+:root[data-appearance=glass] .app header {border-bottom-color:var(--a-shine)}
+:root[data-appearance=glass] .new-chat {border-radius:30px; padding:13px 16px; background:var(--a-content); box-shadow:inset 0 1px 0 var(--a-shine),0 5px 14px var(--a-shadow)}
+:root[data-appearance=glass] .conversation {border-radius:16px}
+:root[data-appearance=glass] .conversation.active {box-shadow:inset 0 1px 0 var(--a-shine); background:var(--a-content)}
+:root[data-appearance=glass] :is(.settings-page section,.google-calendar,.web-settings section) {border-radius:24px; background:var(--a-content); border-color:var(--a-shine); box-shadow:inset 0 1px 0 var(--a-shine),0 8px 26px var(--a-shadow)}
+:root[data-appearance=glass] .suggestions button {border-radius:20px; background:var(--a-content); border-color:var(--a-shine)}
+:root[data-appearance=glass] .composer {border-radius:30px; background:var(--a-content); border-color:var(--a-shine); box-shadow:inset 0 1px 0 var(--a-shine),0 10px 25px var(--a-shadow); padding:15px 20px}
+:root[data-appearance=glass] .composer:focus-within {border-color:var(--a-accent)}
+:root[data-appearance=glass] .send {border-radius:50%; min-width:40px; min-height:40px; box-shadow:inset 0 1px 0 var(--a-shine),0 3px 8px var(--a-shadow)}
+:root[data-appearance=glass] .message {margin-bottom:26px}
+:root[data-appearance=glass] .user .message-content {background:var(--a-content); border-color:var(--a-shine); border-radius:24px 24px 7px 24px; box-shadow:inset 0 1px 0 var(--a-shine),0 6px 18px var(--a-shadow)}
+:root[data-appearance=glass] .assistant .message-content {padding:20px 23px; border:1px solid var(--a-line); border-radius:24px 24px 24px 7px; background:var(--a-content); box-shadow:inset 3px 0 0 var(--a-accent),0 6px 22px var(--a-shadow)}
+:root[data-appearance=glass] .message-actions {margin:7px 0 0 8px}
+:root[data-appearance=glass] .bobik-web {margin:20px; min-height:calc(100dvh - 40px); border:1px solid var(--a-shine); border-radius:30px; background:var(--a-glass); box-shadow:0 24px 70px var(--a-shadow); backdrop-filter:blur(28px); -webkit-backdrop-filter:blur(28px)}
+:root[data-appearance=glass] :is(.web-header,.web-layout nav) {background:transparent; border-color:var(--a-shine)}
+:root[data-appearance=glass] .web-header {border-radius:30px 30px 0 0}
+:root[data-appearance=glass] .web-layout nav>button {border-radius:20px}
+:root[data-appearance=glass] :is(.web-tiles>button,.saved-recipe,.weather-card) {background:var(--a-content)!important; border-color:var(--a-shine)!important; box-shadow:inset 0 1px 0 var(--a-shine),0 7px 20px var(--a-shadow)}
+:root[data-appearance=glass] .web-dock {left:260px; right:40px; bottom:28px; border:1px solid var(--a-shine); border-radius:26px; background:var(--a-content); box-shadow:inset 0 1px 0 var(--a-shine),0 12px 28px var(--a-shadow); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); padding:14px 20px}
+:root[data-appearance=glass] .web-messages article {background:var(--a-content); border:1px solid var(--a-shine); box-shadow:0 6px 18px var(--a-shadow)}
+:root[data-appearance=glass] .web-messages article:not(.user) {box-shadow:inset 3px 0 0 var(--a-accent),0 6px 18px var(--a-shadow)}
+
+/* Accessibility and browsers without backdrop-filter always get solid readable surfaces. */
+:root[data-transparency=reduced] {--a-glass:var(--a-panel); --a-content:var(--a-panel)}
+:root[data-transparency=reduced] :is(.app,.bobik-web,.web-dock) {backdrop-filter:none; -webkit-backdrop-filter:none}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  :root[data-theme] {--a-glass:var(--a-panel); --a-content:var(--a-panel); --a-shine:var(--a-line)}
+  :root[data-appearance=glass] :is(.app,.bobik-web,.web-dock) {backdrop-filter:none; -webkit-backdrop-filter:none}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  :root[data-theme] {--a-glass:var(--a-panel); --a-content:var(--a-panel)}
+}
+@media(max-width:760px) {
+  :root[data-appearance=glass] .bobik-web {margin:8px; min-height:calc(100dvh - 16px); border-radius:23px}
+  :root[data-appearance=glass] .web-header {border-radius:23px 23px 0 0}
+  :root[data-appearance=glass] .web-dock {left:16px; right:16px; bottom:12px; padding:12px; border-radius:22px}
+  .appearance-settings {padding:18px}
+}
+@media(max-width:620px) {
+  :root[data-appearance=glass] .app {margin:8px; width:calc(100% - 16px); height:calc(100dvh - 16px); border-radius:23px}
+  :root[data-appearance=glass] .app aside {background:var(--a-panel)}
+  :root[data-appearance=glass] .composer {border-radius:23px; padding:12px}
+  .appearance-options {gap:10px}
+  :root[data-theme] .appearance-choice {padding:11px; gap:8px}
+  .appearance-heading {align-items:flex-start}
+}
+@media(max-width:380px) {.appearance-options {grid-template-columns:1fr}}
+@media(forced-colors:active) {
+  :root[data-theme] :is(.app,.bobik-web,.web-dock,.appearance-settings) {background:Canvas; border:1px solid CanvasText; box-shadow:none; backdrop-filter:none}
+  .appearance-choice:has(:checked),.appearance-color:has(:checked) {outline:2px solid Highlight}
+}

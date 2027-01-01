@@ -16,7 +16,7 @@ load_dotenv(dotenv_path=BASE_DIR / ".env")
 
 # Variables de entorno
 BIND_ADDRESS = os.getenv("BIND_ADDRESS", "127.0.0.1")
-BIND_PORT = int(os.getenv("BIND_PORT", "8000"))
+BIND_PORT = int(os.getenv("BIND_PORT", "8001"))
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gpt-oss:20b")

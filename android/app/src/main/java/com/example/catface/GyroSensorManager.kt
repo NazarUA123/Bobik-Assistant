@@ -76,7 +76,10 @@ class GyroSensorManager(
             old != null && abs(v[0] - old[0]) + abs(v[1] - old[1]) + abs(v[2] - old[2]) > ACCEL_THRESHOLD
         }
         if (!moved) return
+        wake()
+    }
 
+    fun wake() {
         if (asleep) {
             asleep = false
             goNormal()

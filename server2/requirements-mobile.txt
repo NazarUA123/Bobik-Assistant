@@ -1,0 +1,2 @@
+# Optional only for the explicitly enabled HTTPS mobile gateway.
+cryptography>=44,<47

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bobik · Voz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#060709;color:#f7f9ff;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}main{max-width:1120px;margin:auto;padding:0 32px 32px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:92px;border-bottom:1px solid #24262c}strong{font-size:22px;letter-spacing:3px}strong:before,.dot:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#2585ff;margin-right:10px;box-shadow:0 0 14px #2085ff88}.dot{background:#15181f;border:1px solid #2b303b;border-radius:30px;font-size:13px;padding:8px 15px}.dot:before{background:#929aa8;box-shadow:none}.online:before{background:#4ee6ae;box-shadow:0 0 12px #4ee6ae66}h1{font-size:clamp(28px,4vw,44px);margin:36px 0 25px;letter-spacing:-1.8px;line-height:1.2}section{display:grid;grid-template-columns:1fr 1.05fr;gap:22px}article,form{border:1px solid #282c34;border-radius:28px;padding:30px;background:#111318;min-width:0}article{background:#000;display:flex;flex-direction:column;text-align:center;justify-content:center;align-items:center}iframe{width:100%;aspect-ratio:1.4;border:0;pointer-events:none}h2{margin:0 0 8px;font-size:21px;letter-spacing:-.6px}small,footer,p{color:#a4adbe;font-size:13px}p{margin:0 0 16px}label{display:block;font-size:14px;margin:15px 0 7px;font-weight:600}input,select,button{font:inherit;border-radius:13px;border:1px solid #333943;padding:13px 15px;color:inherit;background:#0b0d11;width:100%;min-width:0}input:focus,select:focus,button:focus-visible{outline:2px solid #348bff}button{cursor:pointer;background:#20242c;font-weight:600;transition:.15s}button:hover{filter:brightness(1.2)}button:disabled{opacity:.5;cursor:default}.primary{background:#196de1;border-color:#2680fe}.actions{margin-top:22px}#listen{margin:10px 0;max-width:290px;border-radius:40px}#listen[aria-pressed=true]{background:#102948;color:#90c6ff;border-color:#196de1}#notice,#detail{color:#ffd08a;min-height:20px;margin:12px 0 0;overflow-wrap:anywhere}#notice.ok{color:#6be9c0}a{color:#80b8ff;text-decoration:none}a:hover{text-decoration:underline}footer{margin:24px 2px;flex-wrap:wrap}code{color:#c5cedc}#phase{margin-top:15px}form small{display:block;margin-top:7px}#keyStatus{font-weight:400;color:#8abfff;font-size:12px}summary{cursor:pointer;color:#9eaec5;margin-top:20px;font-size:14px}summary:hover{color:white}@media(max-width:750px){main{padding:0 15px}header{height:70px}section{grid-template-columns:1fr}article,form{padding:21px}iframe{max-width:275px}h1{margin:25px 0 18px}strong{font-size:17px}.dot{font-size:12px;padding:6px 9px}}
+</style></head><body><main>
+<header><strong>BOBIK</strong><span id="phone" class="dot">Comprobando móvil…</span></header>
+<h1>Asistente de voz</h1>
+<section><article>
+<iframe src="/cara" title="Cara animada de Bobik"></iframe>
+<h2 id="phase">Buscando a Bobik…</h2><p id="hint">Conecta el móvil a la red del PC.</p>
+<button id="listen" disabled>Activar «Hey Bobik»</button>
+<small>La detección se hace en el PC. Solo la consulta activada se envía a Gemini.</small>
+<p id="detail" role="status"></p></article>
+<form autocomplete="off"><h2>Gemini Live</h2>
+<p>Usa un proyecto de Google AI Studio del nivel gratuito. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Crear clave ↗</a></p>
+<label for="key" class="row">Clave API <span id="keyStatus"></span></label>
+<input id="key" type="password" autocomplete="new-password" placeholder="Pega aquí tu clave" spellcheck="false">
+<small>Se cifra en Windows. El móvil nunca recibe la clave.</small>
+<label for="model">Modelo de audio</label><select id="model"></select>
+<label for="voice">Voz · Español</label><select id="voice"></select>
+<details><summary>Red del coche</summary><label for="car">IPv4 de la ESP32</label><input id="car" inputmode="decimal"><small>Usa 192.168.4.1 en la red de respaldo.</small></details>
+<div class="row actions"><button type="button" id="test">Probar conexión</button><button class="primary" type="submit">Guardar</button></div>
+<p role="status" id="notice"></p></form></section>
+<footer><span>Panel local · <code>127.0.0.1:8766</code></span><a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noreferrer">Consultar límites de mi proyecto ↗</a></footer>
+</main><script>
+const $=id=>document.getElementById(id), form=document.querySelector('form');let current, initialized=false, busy=false;
+function fill(id,list,value){$(id).replaceChildren(...list.map(x=>new Option(x,x)));$(id).value=value}
+async function refresh(){try{
+ const res=await fetch('/estado',{cache:'no-store'});if(!res.ok)throw Error();const s=current=await res.json();
+ if(!initialized){fill('model',s.models,s.model);fill('voice',s.voices,s.voice);$('car').value=s.car;initialized=true}
+ $('keyStatus').textContent=s.configured?'Guardada en el PC':'Sin configurar';$('key').placeholder=s.configured?'Vacío para conservar la clave':'Pega aquí tu clave';
+ $('phone').classList.toggle('online',!!s.phone);$('phone').textContent=s.phone?'Móvil · '+s.phone:'Móvil desconectado';
+ $('phase').textContent=s.phase;$('detail').textContent=s.detail;
+ $('hint').textContent=!s.phone?'Abre Bobik en el móvil con la misma red Wi-Fi.':!s.stt?'Whisper no está disponible':s.listening?'Di «Hey Bobik», espera y haz tu pregunta.':'Verifica la IP antes de activar el micrófono.';
+ $('listen').disabled=busy||!s.phone||!s.stt;$('listen').textContent=s.listening?'Apagar micrófono':'Activar «Hey Bobik»';$('listen').setAttribute('aria-pressed',String(s.listening));
+ const mode={Escuchando:'escuchar',Pensando:'pensar',Hablando:'hablar'}[s.phase]||'normal';document.querySelector('iframe').contentWindow.setModo?.(mode);
+}catch{$('phone').textContent='Servidor desconectado';$('phone').classList.remove('online');$('listen').disabled=true;$('phase').textContent='Revisa BOBIK_LIVE.bat'}}
+async function send(path){if(busy)return;busy=true;const notice=$('notice');notice.className='';notice.textContent='Procesando…';document.querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{const body=path==='escucha'?{active:!current.listening,phone:current.phone}:{key:$('key').value,model:$('model').value,voice:$('voice').value,car:$('car').value};
+ const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Bobik':'panel'},body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw Error(data.detail||'No se pudo completar la operación');
+ if(path==='guardar')$('key').value='';notice.className='ok';notice.textContent=data.message;
+ }catch(e){notice.textContent=e.message}finally{busy=false;form.querySelectorAll('button').forEach(b=>b.disabled=false);refresh()}}
+form.onsubmit=e=>{e.preventDefault();send('guardar')};$('test').onclick=()=>send('probar');$('listen').onclick=()=>send('escucha');refresh();setInterval(refresh,1800);
+</script></body></html>

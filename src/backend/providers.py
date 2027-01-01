@@ -22,6 +22,7 @@ from enum import Enum
 
 
 class ProviderType(str, Enum):
+    NVIDIA_NIM = "nvidia_nim"
     OLLAMA = "ollama"
     OPENAI_COMPAT = "openai_compat"   # OpenAI, Azure, LM Studio, Together, etc.
     ANTHROPIC = "anthropic"
@@ -78,9 +79,10 @@ class BaseProvider:
 class OllamaProvider(BaseProvider):
     """Proveedor Ollama (local, sin API key necesaria)."""
 
-    def __init__(self, url: str = "http://127.0.0.1:11434", model: str = "gpt-oss:20b"):
+    def __init__(self, url: str = "http://127.0.0.1:11434", model: str = "gpt-oss:20b",
+                 name: str = "ollama"):
         super().__init__(
-            name="ollama",
+            name=name,
             provider_type=ProviderType.OLLAMA,
             endpoint=url,
             api_key=None,
@@ -123,7 +125,7 @@ class OllamaProvider(BaseProvider):
             if e.response.status_code == 404:
                 yield f"Error: Modelo '{self.model}' no encontrado en Ollama. Verifique que el modelo esté instalado (ollama pull {self.model})."
             else:
-                yield f"Error: Ollama respondió con código {e.response.status_code}: {e.response.text}"
+                yield f"Error: Ollama respondió con código {e.response.status_code}"
         except Exception as e:
             yield f"Error: {e}"
 
@@ -184,7 +186,7 @@ class OpenAICompatibleProvider(BaseProvider):
         if max_tokens:
             payload["max_tokens"] = max_tokens
         try:
-            with self.client.stream("POST", "/v1/chat/completions", json=payload) as r:
+            with self.client.stream("POST", "chat/completions", json=payload) as r:
                 r.raise_for_status()
                 for line in r.iter_lines():
                     if not line:
@@ -197,7 +199,9 @@ class OpenAICompatibleProvider(BaseProvider):
                             obj = json.loads(data)
                         except Exception:
                             continue
-                        delta = obj.get("choices", [{}])[0].get("delta", {})
+                        if not obj.get("choices"):
+                            continue
+                        delta = obj["choices"][0].get("delta") or {}
                         content = delta.get("content", "")
                         if content:
                             yield content
@@ -206,7 +210,7 @@ class OpenAICompatibleProvider(BaseProvider):
 
     def test(self) -> ProviderTestResult:
         try:
-            r = self.client.get("/v1/models")
+            r = self.client.get("models")
             if r.status_code == 200:
                 models = [m.get("id", "") for m in r.json().get("data", [])]
                 model_available = self.model in models if self.model else True
@@ -228,7 +232,7 @@ class OpenAICompatibleProvider(BaseProvider):
 
     def list_models(self) -> list[str]:
         try:
-            r = self.client.get("/v1/models")
+            r = self.client.get("models")
             if r.status_code == 200:
                 return [m.get("id", "") for m in r.json().get("data", [])]
         except Exception:
@@ -240,9 +244,9 @@ class AnthropicProvider(BaseProvider):
     """Proveedor Anthropic (Claude)."""
 
     def __init__(self, endpoint: str = "https://api.anthropic.com", api_key: Optional[str] = None,
-                 model: str = "claude-3-haiku-20240307"):
+                 model: str = "claude-3-haiku-20240307", name: str = "anthropic"):
         super().__init__(
-            name="anthropic",
+            name=name,
             provider_type=ProviderType.ANTHROPIC,
             endpoint=endpoint,
             api_key=api_key,
@@ -324,6 +328,7 @@ class AnthropicProvider(BaseProvider):
 
 # Registro de proveedores disponibles
 AVAILABLE_PROVIDER_TYPES: dict[str, ProviderType] = {
+    "nvidia_nim": ProviderType.NVIDIA_NIM,
     "ollama": ProviderType.OLLAMA,
     "openai": ProviderType.OPENAI_COMPAT,
     "azure_openai": ProviderType.OPENAI_COMPAT,
@@ -341,16 +346,21 @@ def create_provider_from_config(config: dict) -> BaseProvider:
     model = config.get("model", "default")
 
     if provider_type == ProviderType.OLLAMA:
-        return OllamaProvider(url=endpoint or "http://127.0.0.1:11434", model=model or "gpt-oss:20b")
-    if provider_type == ProviderType.OPENAI_COMPAT:
+        return OllamaProvider(url=endpoint or "http://127.0.0.1:11434", model=model or "gpt-oss:20b",
+                              name=config.get("name", "ollama"))
+    if provider_type in (ProviderType.OPENAI_COMPAT, ProviderType.NVIDIA_NIM):
+        nim = provider_type == ProviderType.NVIDIA_NIM
+        base = (endpoint or ("https://integrate.api.nvidia.com" if nim else "https://api.openai.com")).rstrip("/")
         return OpenAICompatibleProvider(
             name=name,
-            endpoint=endpoint or "https://api.openai.com/v1",
+            endpoint=base if base.endswith("/v1") else base + "/v1",
+            provider_type=provider_type,
             api_key=api_key or "",
             model=model or "gpt-3.5-turbo",
         )
     if provider_type == ProviderType.ANTHROPIC:
         return AnthropicProvider(
+            name=config.get("name", "anthropic"),
             endpoint=endpoint or "https://api.anthropic.com",
             api_key=api_key,
             model=model or "claude-3-haiku-20240307",

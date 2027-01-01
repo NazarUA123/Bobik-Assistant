@@ -58,7 +58,7 @@ echo "  Dependencias del backend instaladas."
 echo "[5/6] Configurando frontend..."
 if $NODE_AVAILABLE; then
     pushd "$FRONTEND_DIR" > /dev/null
-    npm install
+    npm ci
     npm run build
     popd > /dev/null
     echo "  Frontend construido correctamente."
@@ -76,9 +76,9 @@ echo "Para ejecutar BOBIK:"
 echo "  1. Activa el entorno virtual:"
 echo "     source .venv/bin/activate"
 echo "  2. Ejecuta el backend:"
-echo "     uvicorn src.backend.main:app --reload"
+echo "     ./scripts/start.sh  # 127.0.0.1:8001"
 echo "  3. (Opcional) Ejecuta el frontend en desarrollo:"
 echo "     cd src/frontend && npm run dev"
 echo ""
-echo "Luego abre tu navegador en http://127.0.0.1:5173"
+echo "Luego abre tu navegador en http://127.0.0.1:3000"
 echo ""

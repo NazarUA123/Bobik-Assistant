@@ -43,10 +43,15 @@ def add_chat_message(session_id: str, role: str, content: str):
 
 def get_chat_history(session_id: str):
     cur.execute(
-        "SELECT id, role, content, timestamp FROM chat_history WHERE session_id = ? ORDER BY id",
+        "SELECT id, session_id, role, content, timestamp FROM chat_history WHERE session_id = ? ORDER BY id",
         (session_id,),
     )
     return cur.fetchall()
+
+
+def reset_chat_history(session_id: str):
+    with conn:
+        conn.execute("DELETE FROM chat_history WHERE session_id = ?", (session_id,))
 
 
 def set_memory(key: str, value: str):

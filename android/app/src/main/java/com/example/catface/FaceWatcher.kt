@@ -27,8 +27,8 @@ class FaceWatcher(
 ) {
     private val ui = Handler(Looper.getMainLooper())
     private val random = Random()
-    private var thread: HandlerThread? = null
-    private var worker: Handler? = null
+    @Volatile private var worker: Handler? = null
+    @Volatile private var session = 0L
 
     // Solo se usan desde el hilo de la cámara
     private var camera: Camera? = null
@@ -42,29 +42,30 @@ class FaceWatcher(
     fun start(displayDegrees: Int) {
         if (running) return
         running = true
-        val t = HandlerThread("caras")
-        t.start()
-        thread = t
-        val w = Handler(t.looper)
+        val id = ++session
+        // El cierre pendiente y la siguiente apertura se ejecutan en la misma cola.
+        val w = worker ?: Handler(HandlerThread("caras").apply { start() }.looper)
         worker = w
-        w.post { open(displayDegrees) }
+        w.post { if (running && session == id) open(displayDegrees,id) }
     }
 
     fun stop() {
         if (!running) return
         running = false
-        val t = thread
-        worker?.post {
+        val id = ++session
+        val w = worker ?: return
+        w.post {
             close()
-            t?.quit()
+            ui.post {
+                if (!running && session == id && worker === w) {
+                    worker = null
+                    w.looper.quit()
+                }
+            }
         }
-        try { t?.join(1500) } catch (e: InterruptedException) { }
-        thread = null
-        worker = null
-        ui.removeCallbacksAndMessages(null)
     }
 
-    private fun open(displayDegrees: Int) {
+    private fun open(displayDegrees: Int, sessionId: Long) {
         try {
             val info = Camera.CameraInfo()
             var id = 0
@@ -98,10 +99,10 @@ class FaceWatcher(
             val bytes = size.width * size.height * 3 / 2
             cam.addCallbackBuffer(ByteArray(bytes))
             cam.setPreviewCallbackWithBuffer { data, c ->
-                if (running && data != null) {
-                    look(detector.find(data))
+                if (running && session == sessionId && c === camera && data != null) {
+                    look(detector.find(data),sessionId)
                     // Unas 4 veces por segundo, para no saturar el móvil
-                    worker?.postDelayed({ if (running) c.addCallbackBuffer(data) }, 200)
+                    worker?.postDelayed({ if (running && c===camera) runCatching { c.addCallbackBuffer(data) } }, 250)
                 }
             }
             cam.startPreview()
@@ -115,9 +116,9 @@ class FaceWatcher(
 
     private fun close() {
         camera?.let {
-            it.setPreviewCallbackWithBuffer(null)
-            it.stopPreview()
-            it.release()
+            runCatching { it.setPreviewCallbackWithBuffer(null) }
+            runCatching { it.stopPreview() }
+            runCatching { it.release() }
         }
         camera = null
         texture?.release()
@@ -126,12 +127,12 @@ class FaceWatcher(
     }
 
     /** faces: centros en la imagen derecha, de 0 a 1. */
-    private fun look(faces: List<PointF>) {
+    private fun look(faces: List<PointF>, sessionId: Long) {
         val now = System.currentTimeMillis()
         if (faces.isEmpty()) {
             if (target != null && now - lastSeen > 1500) {
                 target = null
-                ui.post { if (running) onLost() }
+                ui.post { if (running && session == sessionId) onLost() }
             }
             return
         }
@@ -139,7 +140,7 @@ class FaceWatcher(
         val old = target
         // La cara que ya estaba mirando es la más cercana a la anterior
         var chosen = if (old == null) faces[random.nextInt(faces.size)]
-            else faces.minBy { distance(it, old) }!!
+            else faces.minBy { distance(it, old) }
         if (old == null || now >= nextSwitch) {
             val others = faces.filter { it !== chosen }
             if (old != null && others.isNotEmpty()) chosen = others[random.nextInt(others.size)]
@@ -149,7 +150,7 @@ class FaceWatcher(
         // La cámara ve al revés que quien mira la pantalla: se invierte la x
         val x = 1f - 2f * chosen.x
         val y = 2f * chosen.y - 1f
-        ui.post { if (running) onLook(x, y) }
+        ui.post { if (running && session == sessionId) onLook(x, y) }
     }
 
     private fun distance(a: PointF, b: PointF) = (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)

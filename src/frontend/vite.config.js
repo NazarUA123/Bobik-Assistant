@@ -13,6 +13,6 @@ export default defineConfig({
         ws: true,
       },
     },
-    host: true,
+    host: '127.0.0.1',
   },
 })

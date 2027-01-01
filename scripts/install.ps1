@@ -44,32 +44,33 @@ Write-Host "[3/6] Creando entorno virtual de Python..." -ForegroundColor Yellow
 $venvDir = Join-Path $PROJECT_ROOT ".venv"
 if (-not (Test-Path $venvDir)) {
     & python -m venv $venvDir
+    if ($LASTEXITCODE) { throw 'No se pudo crear el entorno virtual.' }
     Write-Host "  Entorno virtual creado en $venvDir" -ForegroundColor Green
 } else {
     Write-Host "  El entorno virtual ya existe." -ForegroundColor Green
 }
 
-$activateScript = Join-Path $venvDir "Scripts/Activate.ps1"
-if (Test-Path $activateScript) {
-    & $activateScript
-    Write-Host "  Entorno virtual activado." -ForegroundColor Green
-} else {
-    Write-Host "ADVERTENCIA: No se pudo encontrar el script de activación." -ForegroundColor Yellow
-}
+$python = Join-Path $venvDir 'Scripts/python.exe'
+if (-not (Test-Path $python)) { throw 'El entorno virtual no contiene Python.' }
 
 # 4. Instalar dependencias del backend
 Write-Host "[4/6] Instalando dependencias del backend..." -ForegroundColor Yellow
-& pip install --upgrade pip
-& pip install -r (Join-Path $BACKEND_DIR "requirements.txt")
+& $python -m pip install --upgrade pip
+if ($LASTEXITCODE) { throw 'Fallo al actualizar pip.' }
+& $python -m pip install -r (Join-Path $BACKEND_DIR "requirements.txt")
+if ($LASTEXITCODE) { throw 'Fallo al instalar las dependencias del backend.' }
 Write-Host "  Dependencias del backend instaladas." -ForegroundColor Green
 
 # 5. Instalar dependencias del frontend (si Node.js está disponible)
 if ($nodeAvailable) {
     Write-Host "[5/6] Instalando dependencias del frontend..." -ForegroundColor Yellow
     Push-Location $FRONTEND_DIR
-    & npm install
-    & npm run build
-    Pop-Location
+    try {
+        & npm.cmd ci
+        if ($LASTEXITCODE) { throw 'Fallo de npm ci.' }
+        & npm.cmd run build
+        if ($LASTEXITCODE) { throw 'Fallo al construir la interfaz.' }
+    } finally { Pop-Location }
     Write-Host "  Frontend construido correctamente." -ForegroundColor Green
 } else {
     Write-Host "[5/6] Saltando construcción del frontend (Node.js no disponible)." -ForegroundColor Yellow
@@ -82,12 +83,9 @@ Write-Host "  ¡Instalación completada!              " -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "Para ejecutar BOBIK:" -ForegroundColor Yellow
-Write-Host "  1. Activa el entorno virtual:" -ForegroundColor White
-Write-Host "     . .venv\Scripts\Activate.ps1" -ForegroundColor White
-Write-Host "  2. Ejecuta el backend:" -ForegroundColor White
-Write-Host "     uvicorn src.backend.main:app --reload" -ForegroundColor White
-Write-Host "  3. (Opcional) Ejecuta el frontend en desarrollo:" -ForegroundColor White
-Write-Host "     cd src/frontend && npm run dev" -ForegroundColor White
-Write-Host ""
-Write-Host "Luego abre tu navegador en http://127.0.0.1:5173" -ForegroundColor Green
+Write-Host '  Backend: .\scripts\start.ps1 (127.0.0.1:8001)'
+if ($nodeAvailable) {
+    Write-Host '  En otra consola: npm.cmd --prefix src/frontend run dev'
+    Write-Host '  Panel web: http://127.0.0.1:3000' -ForegroundColor Green
+}
 Write-Host ""

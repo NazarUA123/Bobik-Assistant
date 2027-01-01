@@ -21,8 +21,7 @@ object Gamepad {
         val rightAxis = if (device?.getMotionRange(MotionEvent.AXIS_RZ) != null)
             MotionEvent.AXIS_RZ else MotionEvent.AXIS_RY
         val rightY = event.getAxisValue(rightAxis)
-        car.left = speed(leftY)
-        car.right = speed(rightY)
+        car.drive(speed(leftY),speed(rightY))
         log(event)
     }
 

@@ -33,6 +33,8 @@ Endpoints principales (todos con prefijo /api):
 from __future__ import annotations
 
 import sys
+import json
+from starlette.concurrency import iterate_in_threadpool
 import os
 import base64
 import io
@@ -62,7 +64,7 @@ from .models import (
     ConfigSaveRequest, HealthResponse, MemoryValue, NIMModelListRequest, NIMTestRequest,
 )
 from .storage import (
-    add_chat_message, get_chat_history, set_memory, get_memory,
+    add_chat_message, get_chat_history, reset_chat_history, set_memory, get_memory,
     list_memory_keys, delete_memory_key, close_db,
 )
 from .secure_config import load_config, save_config, get_config_path
@@ -86,6 +88,8 @@ def _load_providers_from_config() -> None:
     global _active_provider, _providers_registry
     cfg = load_config()
     providers_cfg = cfg.get("providers", [])
+    _providers_registry = {}
+    _active_provider = None
 
     for p in providers_cfg:
         try:
@@ -153,34 +157,41 @@ async def chat_endpoint(request: Request, payload: ChatRequest):
     if provider is None:
         raise HTTPException(status_code=503, detail="No hay proveedor de IA configurado")
 
-    # Persistir mensajes de usuario
-    for msg in payload.messages:
-        add_chat_message(session_id, msg.role, msg.content)
+    if not payload.messages or payload.messages[-1].role != "user":
+        raise HTTPException(422, "Se requiere un mensaje de usuario al final")
+    # Los turnos anteriores solo sirven como contexto del modelo.
+    add_chat_message(session_id, "user", payload.messages[-1].content)
 
     async def event_generator() -> Iterable[str]:
         assistant_texts: list[str] = []
         try:
-            for chunk in provider.chat(
+            chunks = provider.chat(
                 [{"role": m.role, "content": m.content} for m in payload.messages],
-                temperature=payload.temperature or 0.7,
+                temperature=payload.temperature if payload.temperature is not None else 0.7,
                 max_tokens=payload.max_tokens,
-            ):
+            )
+            async for chunk in iterate_in_threadpool(iter(chunks)):
                 if chunk:
+                    if chunk.startswith("Error: "):
+                        yield f'data: {json.dumps({"error": chunk})}\n\n'
+                        return
                     assistant_texts.append(chunk)
-                    yield f"data: {chunk}\n\n"
-        except Exception as e:
-            yield f"data: Error: {e}\n\n"
-        finally:
-            full_text = " ".join(assistant_texts)
-            if full_text:
-                add_chat_message(session_id, "assistant", full_text)
+                    yield f'data: {json.dumps({"text": chunk}, ensure_ascii=False)}\n\n'
+        except Exception:
+            yield 'data: {"error":"Fallo del proveedor"}\n\n'
+            return
+        if not assistant_texts:
+            yield 'data: {"error":"Respuesta vacía"}\n\n'
+            return
+        add_chat_message(session_id, "assistant", "".join(assistant_texts))
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 
 
 @api_router.post("/chat/reset")
 async def reset_chat(payload: dict):
-    session_id = payload.get("session_id", "default")
+    session_id = payload.get("session_id") or "default"
+    reset_chat_history(session_id)
     return JSONResponse(content={"status": "reset", "session_id": session_id})
 
 
@@ -203,7 +214,7 @@ async def setup():
     # Verificar Ollama
     ollama_running = False
     try:
-        r = _active_provider.client.get("/api/tags") if hasattr(_active_provider, "client") else None
+        r = await asyncio.to_thread(_active_provider.client.get, "/api/tags", timeout=3) if isinstance(_active_provider, OllamaProvider) else None
         if r is not None:
             ollama_running = r.status_code == 200
     except Exception:
@@ -309,16 +320,14 @@ async def add_provider(config: ProviderConfigRequest):
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    _providers_registry[config.name] = prov
-    if config.active:
-        global _active_provider
-        _active_provider = prov
-
     # Persistir
     cfg = load_config()
     providers = cfg.get("providers", [])
     # Eliminar si ya existe
     providers = [p for p in providers if p.get("name") != config.name]
+    if config.active:
+        for p in providers:
+            p["active"] = False
     providers.append({
         "name": config.name,
         "display_name": config.display_name,
@@ -332,12 +341,13 @@ async def add_provider(config: ProviderConfigRequest):
     })
     cfg["providers"] = providers
     save_config(cfg)
+    _load_providers_from_config()
 
     return ProviderInfo(
         name=prov.name,
         display_name=config.display_name,
         provider_type=prov.provider_type.value,
-        active=config.active,
+        active=_providers_registry.get(config.name) is _active_provider,
         endpoint=prov.endpoint,
         api_key=None,
         model=prov.model,
@@ -359,7 +369,7 @@ async def test_provider(config: ProviderConfigRequest):
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    result = prov.test()
+    result = await asyncio.to_thread(prov.test)
     try:
         prov.close()
     except Exception:
@@ -381,12 +391,11 @@ async def delete_provider(name: str):
         prov.close()
     except Exception:
         pass
-    if _active_provider is prov:
-        _active_provider = None
     # Persistir eliminación
     cfg = load_config()
     cfg["providers"] = [p for p in cfg.get("providers", []) if p.get("name") != name]
     save_config(cfg)
+    _load_providers_from_config()
     return {"status": "deleted", "name": name}
 
 
@@ -430,12 +439,14 @@ async def voice_tts(request: VoiceSynthesizeRequest):
     from .voice.tts import TTS
     try:
         tts = TTS(voice=request.voice or "en-us-amy", sample_rate=request.sample_rate or 22050)
-        audio_bytes = tts.synthesize_bytes(request.text)
+        audio_bytes = await asyncio.to_thread(tts.synthesize_bytes, request.text)
         return StreamingResponse(
             io.BytesIO(audio_bytes),
             media_type="audio/wav",
             headers={"Content-Disposition": "attachment; filename=output.wav"},
         )
+    except FileNotFoundError as exc:
+        raise HTTPException(503, detail=str(exc))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error TTS: {e}")
 
@@ -443,12 +454,20 @@ async def voice_tts(request: VoiceSynthesizeRequest):
 @api_router.post("/voice/stt")
 async def voice_stt(request: STTTranscribeRequest):
     """Transcribe audio base64 (WAV 16kHz mono) a texto usando Vosk."""
-    from .voice.stt import STT
+    from .voice.stt import transcribe_pcm
     try:
-        audio_bytes = base64.b64decode(request.audio_base64)
-        stt = STT()
-        text = stt.transcribe_bytes(audio_bytes)
+        audio_bytes = base64.b64decode(request.audio_base64, validate=True)
+        if audio_bytes.startswith(b'RIFF'):
+            with wave.open(io.BytesIO(audio_bytes)) as wav:
+                if wav.getparams()[:3] != (1, 2, 16000):
+                    raise ValueError('Se requiere WAV mono de 16 bits a 16 kHz')
+                audio_bytes = wav.readframes(wav.getnframes())
+        text = await asyncio.to_thread(transcribe_pcm, audio_bytes)
         return {"text": text, "language": request.language}
+    except (ValueError, wave.Error, EOFError) as exc:
+        raise HTTPException(422, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(503, detail=str(exc))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error STT: {e}")
 
@@ -533,7 +552,7 @@ async def system_diagnostic():
     providers_status = []
     for name, prov in _providers_registry.items():
         try:
-            test_result = prov.test()
+            test_result = await asyncio.to_thread(prov.test)
             providers_status.append({
                 "name": prov.name,
                 "type": prov.provider_type.value,
@@ -629,7 +648,7 @@ async def nim_list_models(req: NIMModelListRequest = Body(...)):
         if req.api_key:
             headers["Authorization"] = f"Bearer {req.api_key}"
 
-        async with httpx.AsyncClient(timeout=30.0, verify=False) as client:
+        async with httpx.AsyncClient(timeout=30.0) as client:
             r = await client.get(models_url, headers=headers)
 
         if r.status_code == 401:
@@ -662,6 +681,8 @@ async def nim_list_models(req: NIMModelListRequest = Body(...)):
             "endpoint": base,
             "source": "nim_api",
         }
+    except HTTPException:
+        raise
     except httpx.RequestError as e:
         raise HTTPException(
             status_code=500,
@@ -710,7 +731,7 @@ async def nim_test_model(req: NIMTestRequest = Body(...)):
         import time
 
         start = time.time()
-        async with httpx.AsyncClient(timeout=60.0, verify=False) as client:
+        async with httpx.AsyncClient(timeout=60.0) as client:
             r = await client.post(chat_url, headers=headers, json=payload)
         elapsed = time.time() - start
 

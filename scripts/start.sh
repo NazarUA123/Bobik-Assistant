@@ -25,10 +25,10 @@ if [ ! -f "$PROJECT_ROOT/src/backend/main.py" ]; then
     exit 1
 fi
 
-echo "Iniciando servidor backend en http://127.0.0.1:8000..."
+echo "Iniciando servidor backend en http://127.0.0.1:8001..."
 echo "Presiona Ctrl+C para detener."
 echo ""
 
 # Ejecutar uvicorn
 cd "$PROJECT_ROOT"
-uvicorn src.backend.main:app --reload --host 127.0.0.1 --port 8000
+uvicorn src.backend.main:app --reload --host 127.0.0.1 --port 8001

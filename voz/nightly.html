@@ -1,0 +1,260 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bobik · Texto y voz</title>
+<style>
+:root{color-scheme:dark;--ice:#94dafa;--mint:#75e4c4;--muted:#acbdcc;--line:#263545;--pad:clamp(18px,2vw,28px)}
+*{box-sizing:border-box}
+body{margin:0;background:#070c13;color:#f1f7fc;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1192px;margin:auto;padding:0 24px 24px}
+header,footer,.row,.display,.preferences{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{min-height:80px;gap:20px}
+strong{letter-spacing:.19em;font-size:21px;color:var(--ice)}
+h1,h2,p{margin:0}
+h1{font-size:17px;font-weight:500;border-left:1px solid #35475a;padding-left:20px}
+h2{font-size:23px;letter-spacing:-.03em;line-height:1.25}
+small,p,footer{color:var(--muted);font-size:13px}
+#phone{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#phone:before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
+#phone.online,#notice.ok,#keyLabel.saved{color:var(--mint)}
+#phone.online:before{box-shadow:0 0 0 4px #75e4c414}
+section{display:grid;grid-template-columns:1.5fr 1fr;align-items:start;gap:20px}
+article,#settings{min-width:0;border:1px solid var(--line);border-radius:24px;background:#0e1722}
+article{background:#000;text-align:center}
+.display{padding:15px var(--pad) 0;text-align:right;font-variant-numeric:tabular-nums}
+#demo,#views{font-size:13px;white-space:nowrap;color:var(--ice);padding:12px 0}
+#views{display:inline-block;border-radius:24px;background:#143043;padding:11px 17px;text-decoration:none;font-weight:600}
+#views:hover{background:#21465e}
+time{font-size:18px;letter-spacing:.02em}
+#engine,#metric{font-size:12px;overflow-wrap:anywhere}
+#metric:not(:empty){display:block;margin-top:8px;font-variant-numeric:tabular-nums}
+iframe{display:block;max-width:100%;width:auto;aspect-ratio:1.4;height:clamp(190px,30vh,310px);margin:auto;border:0;pointer-events:none}
+#phase{font-size:clamp(23px,2vw,30px);padding:0 12px;overflow-wrap:anywhere}
+#hint{margin:5px 16px 12px;font-size:14px}
+.row>*{flex:1;min-width:0}
+select,button,textarea{font:inherit;color:inherit}
+select,button{width:100%;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid #324559;background:#09111b}
+button{background:#182838;font-weight:600;font-size:14px;cursor:pointer}
+.primary{background:var(--ice);color:#071822;border-color:transparent}
+#listen{width:auto;max-width:95%;border-radius:24px;color:var(--ice);background:#0b1723;border-color:#2b4b62;padding-inline:21px}
+#listen[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#102a28}
+:disabled{opacity:.62;cursor:default}
+button:enabled:hover{filter:brightness(1.18)}
+button:enabled:active{filter:brightness(.88)}
+:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){button{transition:filter .15s,background-color .15s}}
+#chat{background:#101c29;border-top:1px solid var(--line);border-radius:0 0 23px 23px;margin-top:20px;padding:16px var(--pad);text-align:left}
+.compose-mode{margin-bottom:12px}
+.compose-mode label{font-size:18px;font-weight:600;letter-spacing:-.02em}
+#mode{flex:0 1 235px;font-size:14px}
+.composer{border:1px solid #42596e;background:#070f18;padding:8px;border-radius:17px;gap:6px}
+.composer:focus-within{border-color:var(--ice)}
+textarea{resize:vertical;border:0;background:transparent;padding:6px;min-height:52px;font-size:16px;line-height:1.4;scroll-margin-block:80px;caret-color:var(--ice)}
+textarea::placeholder{color:#98adbf;opacity:1}
+#send{flex:0 0 auto;width:auto;min-width:92px;padding-inline:18px}
+.preferences{flex-wrap:wrap;gap:0 12px;margin-top:6px}
+.speaker{display:flex;align-items:center;gap:9px;min-height:44px;font-size:14px;cursor:pointer}
+#speaker{accent-color:var(--ice);width:18px;height:18px;margin:0}
+#shortcut{font-size:12px}
+#reply{border-top:1px solid #324559;margin-top:12px;padding-top:14px;overflow-wrap:anywhere}
+#reply small{color:var(--ice);font-weight:600}
+#answer{font-size:16px;color:inherit;white-space:pre-wrap;margin:4px 0 12px}
+#captions{max-height:4.6em;overflow-y:auto;overflow-wrap:anywhere;margin:10px var(--pad);color:white;font-weight:550;font-size:clamp(18px,1.65vw,23px);line-height:1.5}
+#captions:empty{display:none}#captions.user{color:var(--mint)}
+.spoken{background:var(--mint);color:#071822;border-radius:.16em;box-shadow:0 0 0 .06em var(--mint)}
+#legacy{display:block;margin:0 auto 16px;text-align:center}#legacy[hidden]{display:none}
+audio{display:block;width:100%;height:42px;margin-bottom:10px}
+#settings{padding:var(--pad)}
+#settings>p:first-of-type{margin:8px 0 18px}
+#settings small{display:block;margin-top:10px}
+#settings label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+#keyLabel{font-size:14px}
+#key{flex:0 0 auto;width:auto;color:var(--ice)}
+#status{margin:20px 0 16px;padding-top:16px;border-top:1px solid var(--line);color:var(--ice);font-size:14px;overflow-wrap:anywhere}
+#detail,#notice,#feedback{color:#ffce84;margin-top:10px;overflow-wrap:anywhere}
+#detail{padding-inline:16px}
+#detail:empty,#notice:empty,#feedback:empty{display:none}
+footer{margin-top:18px;flex-wrap:wrap}
+a{color:var(--ice);text-underline-offset:4px;text-decoration-color:#44657c}
+a:hover{text-decoration-color:currentColor}
+@media(max-width:1000px){section{grid-template-columns:1.25fr 1fr;gap:14px}main{padding-inline:16px}.compose-mode{flex-wrap:wrap}.compose-mode label{flex:auto}#mode{flex:auto;width:auto}}
+@media(max-width:800px){
+ main{max-width:660px;padding-inline:12px}
+ header{min-height:68px;gap:12px}
+ section{grid-template-columns:1fr}
+ iframe{height:clamp(155px,26vh,240px)}
+ select,#mode{font-size:16px}
+}
+@media(max-width:520px){
+ :root{--pad:15px}
+ header{display:grid;grid-template-columns:auto 1fr;gap:0 12px;padding:12px 4px}
+ strong{font-size:18px}h1{font-size:13px;color:var(--muted);padding:0;border:0}
+ #phone{grid-column:2;grid-row:1/3;font-size:12px}
+ .display{padding-top:4px;gap:8px}time{font-size:16px}#engine{font-size:11px}#demo{font-size:12px}#views{font-size:12px;padding:12px 9px}
+ #hint{font-size:13px}#chat{margin-top:14px}
+ .compose-mode{gap:8px}#mode{width:100%}
+ .composer{padding:6px;gap:4px}#send{padding-inline:10px;min-width:70px}
+ #settings .row{gap:8px}#settings button{padding-inline:7px}
+ footer{gap:16px;padding:0 4px}
+}
+@media(max-height:700px){header{min-height:56px}iframe{height:clamp(100px,22vh,154px)}#chat{margin-top:12px;padding-block:12px}}
+</style></head><body><main>
+<header><strong>BOBIK</strong><h1>Texto y voz</h1><span id="phone">Buscando móvil…</span></header>
+<a id="legacy" href="http://127.0.0.1:8769/" hidden>Versión anterior · Abrir el panel con subtítulos en el puerto 8769 ↗</a>
+<section><article>
+<div class="display"><time title="Hora local"></time><a id="views" href="/cara?vistas=1" target="_blank" rel="noopener">Ver las 15 vistas ↗</a><a id="demo" href="/cara?demo=1" target="_blank" rel="noopener">11 expresiones ↗</a></div>
+<iframe src="/cara" title="Cara de Bobik" tabindex="-1"></iframe>
+<p id="captions" aria-live="polite"></p>
+<h2 id="phase">Conectando…</h2><p id="hint"></p>
+<button id="listen" disabled>Activar «Hey Bobik»</button>
+<small id="metric"></small><p role="status" id="detail"></p>
+<form id="chat" autocomplete="off">
+<div class="row compose-mode"><label for="mode">Escríbele a Bobik</label>
+<select id="mode"><option value="ask">Preguntar a Gemini</option><option value="read">Leer en voz alta · Local</option></select></div>
+<div class="row composer"><textarea id="message" aria-label="Mensaje para Bobik" placeholder="¿Qué quieres preguntarle?" rows="2" maxlength="1000" required aria-describedby="shortcut"></textarea><button id="send" class="primary" disabled>Enviar</button></div>
+<div class="preferences">
+<label class="speaker"><input id="speaker" type="checkbox" disabled> Reproducir en el móvil</label>
+<small id="shortcut">Enter para enviar · Mayús + Enter para otra línea</small></div>
+<p id="feedback" role="status"></p>
+<div id="reply" hidden><small>Bobik</small><p id="answer" aria-live="polite"></p><audio controls id="audio" aria-label="Escuchar en este PC"></audio><button id="clearReply" type="button">Borrar respuesta</button></div>
+</form>
+</article><form id="settings"><h2>Gemini Live</h2>
+<p>«Preguntar a Gemini» envía una consulta nueva a Google y consume cuota. «Leer en voz alta» usa la voz de Windows sin enviar el mensaje a Google.</p>
+<div class="row"><span id="keyLabel">Clave de AI Studio</span><button type="button" id="key">Introducir clave</button></div>
+<small>Al aceptar en la ventana de Windows, la clave se guarda cifrada en este PC. Cambiar la voz o el modelo conserva la clave.</small>
+<label for="model">Modelo de audio</label><select id="model"></select>
+<div class="row"><div><label for="voice">Voz · Español</label><select id="voice"></select></div>
+<div><label for="pause">Fin de frase</label><select id="pause"><option value="540">540 ms</option><option value="750">750 ms</option><option value="1050">1.050 ms</option></select></div></div>
+<div id="status" role="status"></div><small id="engine"></small>
+<div class="row"><button id="test" type="button">Probar audio</button><button id="save" class="primary">Guardar ajustes</button></div>
+<p id="notice" role="status"></p><small>La prueba solicita una respuesta breve y consume cuota. La disponibilidad depende de tu proyecto.</small>
+</form></section><footer><span>Panel local · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Crear clave ↗</a></span><a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noreferrer">Consultar cuotas en AI Studio ↗</a></footer>
+</main><script>
+const $=id=>document.getElementById(id);let current,busy='',online=false,audioUrl='',seq=0;
+const audio=$('audio'),cat=()=>document.querySelector('iframe').contentWindow;
+let marks=[],pcm=null,source=null,remote={},raf=0,replyText='';
+function highlight(el,text,index,heard=false){
+ if(el._line!==text){
+  el.replaceChildren();el._line=text;el._index=-1;
+  for(const part of text.match(/\s+|\S+/gu)||[]){
+   if(/^\s/u.test(part)){el.append(part);continue}
+   const span=document.createElement('span');span.textContent=part;el.append(span);
+  }
+  el.scrollTop=heard?el.scrollHeight:0;
+ }
+ el.classList.toggle('user',heard);
+ if(el._index===index)return;
+ el.children[el._index]?.classList.remove('spoken');el._index=index;
+ const active=el.children[index];if(!active)return;
+ active.classList.add('spoken');
+ if(el.id==='captions'){
+  const box=el.getBoundingClientRect(),r=active.getBoundingClientRect();
+  if(r.bottom>box.bottom||r.top<box.top)el.scrollTop+=r.top-box.top-r.height;
+ }
+}
+function present(){
+ const local=!audio.paused&&!!pcm, speaking=local?replyText:remote.speaking||'';
+ let word=remote.word??-1,level=(remote.level||0)/100;
+ if(local){
+  const ms=audio.currentTime*1000;word=-1;
+  while(word+1<marks.length&&marks[word+1]<=ms)word++;
+  const start=Math.floor(ms*24),end=Math.min(start+960,pcm.length);let energy=0;
+  for(let i=start;i<end;i++)energy+=pcm[i]*pcm[i];
+  level=Math.min(1,Math.sqrt(energy/Math.max(1,end-start))/4800);
+ }
+ highlight($('captions'),speaking||remote.heard||'',speaking?word:-1,!speaking);
+ highlight($('answer'),replyText,speaking===replyText?word:-1);
+ const phase=local||speaking?'Hablando':current?.writing&&!current?.playing?'Pensando':current?.phase;
+ if(online&&phase)$('phase').textContent=phase;
+ cat().setModo?.(({Escuchando:'escuchar',Pensando:'pensar',Hablando:'hablar'})[phase]||'normal');
+ cat().nivelVoz?.(phase==='Hablando'?level:0);
+}
+function follow(){
+ cancelAnimationFrame(raf);present();
+ if(!audio.paused)raf=requestAnimationFrame(follow);
+}
+for(const event of ['play','pause','seeked','ended'])audio.addEventListener(event,follow);
+function subscribe(){
+ if(source||!current.captions||!window.EventSource)return;
+ source=new EventSource('/subtitulos');
+ source.onmessage=e=>{Object.assign(remote,JSON.parse(e.data));if(audio.paused)present()};
+ source.onerror=()=>{remote={};present()};
+}
+// Preferencias de interfaz únicamente. Nunca se almacena texto, audio, sesión ni clave aquí.
+function option(name,value){try{if(value!==undefined)localStorage.setItem('bobik.'+name,value);return localStorage.getItem('bobik.'+name)}catch{return null}}
+function dirty(){return current&&($('model').value!==current.model||$('voice').value!==current.voice||Number($('pause').value)!==current.pause)}
+function fill(id,list,value){$(id).replaceChildren(...list.map(x=>new Option(x,x)));$(id).value=value}
+function controls(){
+ const s=current||{}, blocked=!!busy||!online, talking=s.writing||s.playing;
+ $('listen').disabled=blocked||talking||!s.allowed||!s.ready;
+ $('test').disabled=blocked||talking||!s.configured;
+ for(const id of ['save','key','model','voice','pause'])$(id).disabled=blocked||talking;
+ $('speaker').disabled=blocked||!s.panelAudio||talking;
+ const local=$('mode').value==='read',tooLong=local&&$('message').value.trim().length>320;
+ $('mode').disabled=blocked||talking;
+ $('message').placeholder=local?'Escribe lo que dirá Bobik…':'¿Qué quieres preguntarle?';
+ $('send').disabled=blocked||(!local&&(!s.configured||dirty()))||s.listening||talking||tooLong||!$('message').value.trim();
+ $('send').textContent=busy==='texto'?'Enviando…':local?'Leer':'Enviar';
+ $('message').readOnly=busy==='texto';
+ $('shortcut').textContent=!online?'Esperando al servidor…':!local&&!s.configured?'Para preguntar, guarda la clave en Gemini Live.':!local&&dirty()?'Guarda los ajustes de Gemini antes de enviar.':s.listening?'Apaga el micrófono para escribir.':s.playing?'Bobik está hablando en el móvil.':tooLong?'La lectura admite hasta 320 caracteres.':'Enter para enviar · Mayús + Enter para otra línea';
+}
+async function refresh(){try{
+ const id=++seq,r=await fetch('/estado',{signal:AbortSignal.timeout(4000)});if(!r.ok)throw Error();const s=await r.json();if(id!==seq)return;
+ if(!current){fill('model',s.models,s.model);fill('voice',s.voices,s.voice);$('pause').value=s.pause;$('mode').value=s.configured&&option('mode')!=='read'?'ask':'read'}
+ if(!s.panelAudio)$('speaker').checked=false;
+ else if(!current||!current.panelAudio||current.session!==s.session)$('speaker').checked=option('speaker')!=='off'&&(!current||current.phone===s.phone);
+  current=s;online=true;
+  $('legacy').hidden=location.port!=='8768'||!!s.captions;
+  subscribe();
+ $('phone').classList.toggle('online',!!s.phone);$('phone').textContent=s.phone?'Móvil · '+s.phone:'Móvil desconectado';
+  $('keyLabel').textContent=s.configured?'Clave guardada · Windows':'Sin clave guardada';$('keyLabel').classList.toggle('saved',s.configured);$('key').textContent=s.configured?'Cambiar clave':'Introducir clave';
+ $('status').textContent='Gemini · '+s.gemini;$('phase').textContent=s.phase;$('detail').textContent=s.detail;$('engine').textContent=s.stt;
+ $('metric').textContent=s.frames?`${(s.frames*.03).toFixed(1)} s recibidos`+(s.latency?` · Respuesta en ${s.latency} ms`:''):'';
+  $('hint').textContent=!s.phone?'Puedes escribir y escuchar desde este PC.':!s.allowed?'Para hablar, permite el micrófono en el móvil.':s.listening?'Di «Hey Bobik», espera a que levante las orejas y habla.':'Escribe abajo o activa el micrófono del móvil.';
+  $('listen').textContent=s.listening?'Apagar micrófono':'Activar «Hey Bobik»';$('listen').setAttribute('aria-pressed',String(s.listening));
+  if(s.writing && !s.playing)$('phase').textContent='Pensando';
+  present();
+ }catch{online=false;remote={};present();$('phone').textContent='Servidor desconectado';$('phone').classList.remove('online');$('phase').textContent='Revisa BOBIK_SERVER.bat';$('status').textContent='Sin conexión al PC'}finally{controls()}}
+function showReply(result){
+ const bytes=Uint8Array.from(atob(result.audio),c=>c.charCodeAt(0));
+ if(audioUrl)URL.revokeObjectURL(audioUrl);
+ audioUrl=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
+ audio.src=audioUrl;marks=result.starts||[];replyText=result.answer||'Escucha la respuesta de Bobik.';
+ pcm=bytes.length>=46?new Int16Array(bytes.buffer,44,Math.floor((bytes.length-44)/2)):null;
+ present();
+ $('reply').hidden=false;$('message').value='';
+}
+async function send(path){
+ if(busy||!online||!current)return;
+ const typed=path==='texto', n=$(typed?'feedback':'notice');
+ if(typed && $('send').disabled)return;
+ const data=typed?{text:$('message').value.trim(),mode:$('mode').value,speaker:$('speaker').checked,session:current.session}:
+  path==='escucha'?{session:current.session,active:!current.listening}:
+  {model:$('model').value,voice:$('voice').value,pause:Number($('pause').value)};
+ busy=path;controls();n.className='';n.textContent=path==='clave'?'Completa el diálogo de Windows…':typed?'Bobik está pensando…':'Procesando…';
+ if(typed)$('audio').pause();
+ try{
+  const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Bobik':'panel'},body:JSON.stringify(data)});
+  const result=await r.json();if(!r.ok)throw Error(result.detail||'No se pudo completar la operación.');
+  if(typed){showReply(result);n.textContent=data.speaker&&!result.sent?'Se desconectó el móvil. Puedes escuchar aquí.':''}
+  else{n.className='ok';n.textContent=result.message;if(path==='clave'&&result.message.startsWith('Clave guardada')&&!$('message').value&&option('mode')!=='read')$('mode').value='ask'}
+ }catch(e){n.textContent=e.message}finally{busy='';await refresh();if(typed)$('message').focus()}
+}
+$('message').oninput=controls;
+$('mode').onchange=()=>{option('mode',$('mode').value);controls()};
+$('speaker').onchange=()=>option('speaker',$('speaker').checked?'on':'off');
+for(const id of ['model','voice','pause'])$(id).onchange=controls;
+$('clearReply').onclick=()=>{
+ $('audio').pause();$('audio').removeAttribute('src');$('audio').load();
+ if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl='';pcm=null;marks=[];replyText='';present();$('reply').hidden=true;$('message').focus();
+};
+$('message').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send('texto')}};
+$('chat').onsubmit=e=>{e.preventDefault();send('texto')};
+$('settings').onsubmit=e=>{e.preventDefault();send('guardar')};$('test').onclick=()=>send('probar');$('key').onclick=()=>send('clave');$('listen').onclick=()=>send('escucha');
+async function tick(){await refresh();setTimeout(tick,document.hidden?6000:1300)}tick();
+</script>
+<script>
+(function reloj(){
+ const ahora=new Date();
+ document.querySelector('time').textContent=ahora.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+ setTimeout(reloj,60000-ahora.getTime()%60000);
+})();
+</script></body></html>

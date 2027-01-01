@@ -1,33 +1,31 @@
-# BOBIK - Despliegue
+# BOBIK web · Despliegue
+
+Ejecuta los comandos en una copia de trabajo preparada. Para usar el ZTE con el panel de voz, sigue la [guía Nightly](../../INICIO_RAPIDO_WINDOWS.md).
 
 ## Windows 10/11
 
 ```powershell
-# Clonar repositorio
-git clone https://github.com/NazarUA123/Bobik-Assistant.git
-cd Bobik-Assistant
-
 # Instalar dependencias
 scripts/install.ps1
 
-# Ejecutar backend y frontend
+# Backend 8001
 scripts/start.ps1
+# Interfaz 3000 desde una segunda consola
+npm.cmd --prefix src/frontend run dev
 ```
 
-Abre `http://localhost:3000`.
+Abre `http://127.0.0.1:3000`.
 
 ## Linux
 
 ```bash
-# Clonar repositorio
-git clone https://github.com/NazarUA123/Bobik-Assistant.git
-cd Bobik-Assistant
-
 # Instalar dependencias
-scripts/install.sh
+bash scripts/install.sh
 
 # Ejecutar
-scripts/start.sh
+bash scripts/start.sh
+# En otra terminal
+npm --prefix src/frontend run dev
 ```
 
 ## Requisitos

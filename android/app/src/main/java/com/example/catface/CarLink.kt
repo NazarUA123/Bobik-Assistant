@@ -4,39 +4,79 @@ import android.util.Log
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
+import java.net.NetworkInterface
 
 /** Envía 20 veces por segundo "izq,der" (-255..255) a la ESP32 por UDP. */
 class CarLink {
-    @Volatile var left = 0
-    @Volatile var right = 0
+    @Volatile private var wheels = Pair(0,0)
+    val left get() = wheels.first
+    val right get() = wheels.second
+    private var needsNeutral = true
+    @Synchronized fun drive(l:Int,r:Int) {
+        if (!running) return
+        if (l==0 && r==0) needsNeutral=false
+        if (!needsNeutral) wheels=Pair(l,r)
+    }
     @Volatile private var running = false
-    private var thread: Thread? = null
+    @Volatile private var address = BuildConfig.CAR_IP
+    fun setAddress(ip: String) {
+        if (ip == address || !android.util.Patterns.IP_ADDRESS.matcher(ip).matches() || ':' in ip) return
+        halt()
+        address = ip
+    }
+    @Volatile private var thread: Thread? = null
 
     fun start() {
         if (running) return
+        halt()
         running = true
         thread = Thread {
             try {
-                val socket = DatagramSocket()
-                val car = InetAddress.getByName("192.168.4.1")
+                DatagramSocket().use { socket ->
+                var destination = address
+                var car = InetAddress.getByName(destination)
+                var fallback = false
+                var cycles = 0
                 fun send(l: Int, r: Int) {
                     val data = "$l,$r".toByteArray()
                     try {
                         socket.send(DatagramPacket(data, data.size, car, 4210))
                     } catch (e: Exception) {
-                        // Sin WiFi del coche: se reintenta en el siguiente ciclo
+                        halt()
                     }
                 }
-                while (running) {
-                    send(left, right)
+                try {
+                while (running && thread===Thread.currentThread()) {
+                    if (cycles++ % 40 == 0) {
+                        fallback = runCatching {
+                            NetworkInterface.getNetworkInterfaces().toList().any { nic ->
+                                nic.name.startsWith("wlan") && nic.inetAddresses.toList().any {
+                                    it.hostAddress?.startsWith("192.168.4.") == true
+                                }
+                            }
+                        }.getOrElse { halt(); false }
+                    }
+                    val next = if (fallback) "192.168.4.1" else address
+                    if (next != destination) {
+                        send(0, 0)
+                        halt()
+                        destination = next
+                        car = InetAddress.getByName(next)
+                    }
+                    val speeds=wheels
+                    send(speeds.first,speeds.second)
                     Thread.sleep(50)
                 }
-                send(0, 0)
-                socket.close()
+                } finally {
+                    send(0, 0)
+                }
+                }
             } catch (e: Exception) {
+                halt()
                 Log.w("CatFace", "enlace con el coche", e)
             }
-        }.also { it.start() }
+        }
+        thread?.start()
     }
 
     fun stop() {
@@ -46,8 +86,8 @@ class CarLink {
         thread = null
     }
 
-    fun halt() {
-        left = 0
-        right = 0
+    @Synchronized fun halt() {
+        needsNeutral=true
+        wheels=Pair(0,0)
     }
 }

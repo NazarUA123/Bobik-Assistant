@@ -2,6 +2,11 @@
 
 # Python
 __pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 *.pyc
 *.pyo
 *.pyd
@@ -18,9 +23,47 @@ Thumbs.db
 
 # Environment files
 .env
+.env.*
+!.env.example
+COMANDOS_PARA_SERVIDOR.txt
+secrets.h
+*.key
+*.p12
+*.jks
+*.keystore
+local.properties
+*.dpapi
+*.dpapi.bak
+*.pem
+secrets.json
+*.pfx
+*.ppk
+*.kdbx
+*.dpapi.tmp
+*.credentials.json
+credentials.json
+service-account*.json
+id_rsa
+id_ed25519
+.ssh/
+.netrc
+_netrc
+*.local.properties
+*.local.env
+*.local.json
+*.local.conf
+*.local.sh
+*.local.ps1
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+*.log.*
 
 # Build
 build/
+android/.gradle/
+android/local.properties
+src/models/vosk-model*/
 dist/
 
 # Node.js
@@ -40,6 +83,16 @@ venv/
 env/
 
 .git-sha1-backup/
+
+# Estado privado y artefactos; las APK se entregan por Releases.
+/data/
+/server2/data/
+/server2/models/
+/server2/secrets/
+/src/models/
+*.apk
+*.aab
+/.publication/
 
 # Archivos temporales de debug y pruebas
 debug_*.py

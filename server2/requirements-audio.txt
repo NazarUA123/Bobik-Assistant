@@ -1,0 +1,6 @@
+faster-whisper>=1.1,<2
+piper-tts>=1.5,<2
+sounddevice>=0.5,<1
+numpy>=1.26,<3
+# PyAV 19 removed metadata_errors, still used by faster-whisper 1.2.1.
+av>=14,<16

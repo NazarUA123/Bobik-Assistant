@@ -1,3 +1,35 @@
 <resources>
-    <string name="app_name">CatFaceApp</string>
+    <string name="app_name">Bobik</string>
+    <string name="open_settings">Abrir ajustes de Bobik</string>
+    <string name="connected">PC conectado</string>
+    <string name="resting">Descansando</string>
+    <string name="charge_level">%1$d %%</string>
+    <string name="charging">Cargando, %1$d %%</string>
+    <string name="battery">Batería, %1$d %%</string>
+    <string name="private_network">Server 2: USB local o WiFi HTTPS con huella y token. Reconexión automática sin activar el micrófono. El servidor antiguo usa audio sin cifrar: solo redes privadas.</string>
+    <string name="settings_title">Ajustes · %1$s</string>
+    <string name="demo_open">Ver las 11 expresiones</string>
+    <string name="showcase_open">Ver las 15 vistas</string>
+    <string name="showcase_previous">Vista anterior</string>
+    <string name="showcase_next">Vista siguiente</string>
+    <string name="showcase_label">DEMO   %1$02d / %2$d   ·   %3$s  ▾</string>
+    <string name="showcase_exit">Salir</string>
+    <string-array name="showcase_names">
+        <item>Inicio</item><item>Escucha</item><item>Respuesta</item><item>Fotos</item>
+        <item>Receta</item><item>Mensajes</item><item>Areneros</item><item>Marcador</item>
+        <item>Ruta</item><item>Música</item><item>Noticias</item><item>Tiempo</item>
+        <item>Temporizador</item><item>Compra</item><item>Alarma</item>
+    </string-array>
+    <string name="demo_title">%1$02d / %2$d   ·   %3$s</string>
+    <string name="demo_hint">Simulación sin sonido ni control del coche</string>
+    <string name="demo_play">Ver todas</string>
+    <string name="demo_pause">Pausar</string>
+    <string name="demo_back">Volver a Bobik</string>
+    <string name="demo_battery">Batería: %1$d %%</string>
+    <string-array name="expressions">
+        <item>Normal</item><item>Mirando</item><item>Escuchando</item>
+        <item>Pensando</item><item>Hablando</item><item>Feliz</item>
+        <item>Triste</item><item>Enfadado</item><item>Sorprendido</item>
+        <item>Dormido</item><item>Amor</item>
+    </string-array>
 </resources>

@@ -1,5 +1,38 @@
 const API_BASE = '/api'
 
+async function checked(res) {
+  const data = await res.json()
+  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : `HTTP ${res.status}`)
+  return data
+}
+
+// Una lectura de red puede terminar en mitad de un evento o de un carácter UTF-8.
+export async function* chatText(res) {
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let pending = ''
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      pending += decoder.decode(value, { stream: !done })
+      const lines = pending.split(/\r?\n/)
+      pending = lines.pop()
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue
+        const event = JSON.parse(line.slice(6))
+        if (event.error) throw new Error(event.error)
+        yield event.text
+      }
+      if (done) {
+        if (pending.trim()) throw new Error('Respuesta interrumpida')
+        return
+      }
+    }
+  } finally {
+    await reader.cancel()
+  }
+}
+
 export async function health() {
   const res = await fetch(`${API_BASE}/health`)
   return res.json()
@@ -16,12 +49,12 @@ export async function saveConfig(config) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(config),
   })
-  return res.json()
+  return checked(res)
 }
 
 export async function listProviders() {
   const res = await fetch(`${API_BASE}/providers`)
-  return res.json()
+  return checked(res)
 }
 
 export async function addProvider(provider) {
@@ -30,7 +63,7 @@ export async function addProvider(provider) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(provider),
   })
-  return res.json()
+  return checked(res)
 }
 
 export async function testProvider(provider) {
@@ -43,10 +76,10 @@ export async function testProvider(provider) {
 }
 
 export async function deleteProvider(name) {
-  const res = await fetch(`${API_BASE}/providers/${name}`, {
+  const res = await fetch(`${API_BASE}/providers/${encodeURIComponent(name)}`, {
     method: 'DELETE',
   })
-  return res.json()
+  return checked(res)
 }
 
 export async function chat(messages, sessionId = 'default', temperature = 0.7, maxTokens = null) {
@@ -65,7 +98,7 @@ export async function chat(messages, sessionId = 'default', temperature = 0.7, m
 
 export async function getHistory(sessionId = 'default') {
   const res = await fetch(`${API_BASE}/chat/history?session_id=${encodeURIComponent(sessionId)}`)
-  return res.json()
+  return checked(res)
 }
 
 export async function resetChat(sessionId = 'default') {
@@ -74,33 +107,33 @@ export async function resetChat(sessionId = 'default') {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ session_id: sessionId }),
   })
-  return res.json()
+  return checked(res)
 }
 
 export async function listMemory() {
   const res = await fetch(`${API_BASE}/memory`)
-  return res.json()
+  return checked(res)
 }
 
 export async function getMemory(key) {
-  const res = await fetch(`${API_BASE}/memory/${key}`)
-  return res.json()
+  const res = await fetch(`${API_BASE}/memory/${encodeURIComponent(key)}`)
+  return checked(res)
 }
 
 export async function setMemory(key, value) {
-  const res = await fetch(`${API_BASE}/memory/${key}`, {
+  const res = await fetch(`${API_BASE}/memory/${encodeURIComponent(key)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ value }),
   })
-  return res.json()
+  return checked(res)
 }
 
 export async function deleteMemory(key) {
-  const res = await fetch(`${API_BASE}/memory/${key}`, {
+  const res = await fetch(`${API_BASE}/memory/${encodeURIComponent(key)}`, {
     method: 'DELETE',
   })
-  return res.json()
+  return checked(res)
 }
 
 export async function systemInfo() {
@@ -133,7 +166,7 @@ export async function nimListModels(endpoint, apiKey) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ endpoint, api_key: apiKey }),
   })
-  return res.json()
+  return checked(res)
 }
 
 export async function ollamaListModels(endpoint) {
@@ -165,5 +198,5 @@ export async function transcribeSTT(audioBase64, language = 'es') {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ audio_base64: audioBase64, language }),
   })
-  return res.json()
+  return checked(res)
 }

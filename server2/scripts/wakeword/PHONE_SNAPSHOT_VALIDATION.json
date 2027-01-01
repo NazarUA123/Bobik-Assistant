@@ -1,0 +1,1194 @@
+{
+  "created_utc": "2026-12-31T19:03:57.353821+00:00",
+  "status": "LOCAL_PREPROCESSING_REGRESSION",
+  "model": {
+    "available": true,
+    "model": "bobik_user_candidate",
+    "threshold": 0.95,
+    "experimental": true
+  },
+  "window_seconds": 3.2,
+  "step_seconds": 0.64,
+  "warning": "Includes training recordings and a previously reviewed small holdout; no new speaker, road, TV or field false-activation-rate claim.",
+  "artifacts_sha256": {
+    "bobik_user_candidate.onnx": "f93aed43a8441135cc36d4501f279487cf9e9e01dd961996c38fa5b0c7eae32d",
+    "melspectrogram.onnx": "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f",
+    "embedding_model.onnx": "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f"
+  },
+  "isolated_recording_streams": [
+    {
+      "phase_samples": 0,
+      "labels": {
+        "positive": {
+          "recordings": 20,
+          "detected_recordings": 20,
+          "windows": 161,
+          "candidate_windows": 80,
+          "files": [
+            {
+              "file": "08b8fe69-89c1-4375-9222-7ca9ffd2807c.wav",
+              "split": "train",
+              "windows": 8,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.995388925075531,
+              "hit_end_seconds": [
+                5.12,
+                5.76,
+                6.4,
+                7.04
+              ]
+            },
+            {
+              "file": "19914ff0-7782-4253-b85d-6fab1e4eb618.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9943534135818481,
+              "hit_end_seconds": [
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "1f22b4a3-2f1b-4cf8-ab8f-896a5713b022.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9908151626586914,
+              "hit_end_seconds": [
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "20a096b7-544f-4a3b-aec0-a807ef6215cb.wav",
+              "split": "train",
+              "windows": 7,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9968500733375549,
+              "hit_end_seconds": [
+                5.12,
+                5.76,
+                6.4,
+                7.04
+              ]
+            },
+            {
+              "file": "3dc27ad7-3879-44a4-9536-bc661b436e1c.wav",
+              "split": "train",
+              "windows": 8,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.999159574508667,
+              "hit_end_seconds": [
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "5fc9a4c6-7ed5-47d5-a696-8cd557f4ff1f.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9977298378944397,
+              "hit_end_seconds": [
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "601f362e-abaa-4f3f-8181-b75ad70a3cfe.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9989354014396667,
+              "hit_end_seconds": [
+                5.12,
+                5.76,
+                6.4,
+                7.04
+              ]
+            },
+            {
+              "file": "60db1e8f-fd80-4121-b835-4579b188acba.wav",
+              "split": "test",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9938698410987854,
+              "hit_end_seconds": [
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "9326b92e-9bdb-4e05-a87d-74ea6bd118c0.wav",
+              "split": "train",
+              "windows": 6,
+              "candidate_windows": 3,
+              "detected_windows": 3,
+              "maximum_score": 0.9931659698486328,
+              "hit_end_seconds": [
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "9c7e009e-ff17-4fad-bd8a-d6a2eb4b18a9.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 5,
+              "detected_windows": 5,
+              "maximum_score": 0.9973852634429932,
+              "hit_end_seconds": [
+                3.84,
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "a7b2463b-826a-480f-9ad6-45935b7cd7a3.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9990710020065308,
+              "hit_end_seconds": [
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "b7d681cb-dbf1-4d17-99e4-2b2f9ab1d74b.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9990158081054688,
+              "hit_end_seconds": [
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "c487c413-84b7-46bd-b885-79529a5727b2.wav",
+              "split": "test",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9985206127166748,
+              "hit_end_seconds": [
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "c98e6708-625b-4fa8-b62a-0ab728855eb7.wav",
+              "split": "test",
+              "windows": 6,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9809551239013672,
+              "hit_end_seconds": [
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "cef12b70-eca1-4fc4-9b5e-a69ab62a4aec.wav",
+              "split": "test",
+              "windows": 9,
+              "candidate_windows": 5,
+              "detected_windows": 5,
+              "maximum_score": 0.9967637062072754,
+              "hit_end_seconds": [
+                3.84,
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "d95a68b8-3b63-4f46-a116-7a7a2dd8296f.wav",
+              "split": "train",
+              "windows": 5,
+              "candidate_windows": 3,
+              "detected_windows": 3,
+              "maximum_score": 0.9989765882492065,
+              "hit_end_seconds": [
+                4.48,
+                5.12,
+                5.76
+              ]
+            },
+            {
+              "file": "e49df9ac-a158-4214-a864-9995e6c25b4c.wav",
+              "split": "train",
+              "windows": 6,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9936702251434326,
+              "hit_end_seconds": [
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "e692cb00-f526-4d47-8698-39214cc74a1f.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.99736487865448,
+              "hit_end_seconds": [
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "ec0155de-5d7d-46e4-88a6-3fdba426d01d.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9971189498901367,
+              "hit_end_seconds": [
+                4.48,
+                5.12,
+                5.76,
+                6.4
+              ]
+            },
+            {
+              "file": "ff0688dd-c3f2-461d-9f64-2dc554157787.wav",
+              "split": "train",
+              "windows": 7,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9963558912277222,
+              "hit_end_seconds": [
+                5.12,
+                5.76,
+                6.4,
+                7.04
+              ]
+            }
+          ]
+        },
+        "negative": {
+          "recordings": 20,
+          "detected_recordings": 0,
+          "windows": 172,
+          "candidate_windows": 38,
+          "files": [
+            {
+              "file": "1543b1b4-68cd-499e-95b8-ae255a35bc60.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 1,
+              "detected_windows": 0,
+              "maximum_score": 0.00227200984954834,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "155e9cb6-b217-4ff3-acd0-6194883dd801.wav",
+              "split": "test",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 0,
+              "maximum_score": 0.6697058081626892,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "185e0300-16e2-4d67-a927-8407d3628244.wav",
+              "split": "test",
+              "windows": 9,
+              "candidate_windows": 1,
+              "detected_windows": 0,
+              "maximum_score": 0.06852898001670837,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "1fd8bd94-05c3-4bec-a6ec-a37f71f77b93.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 2,
+              "detected_windows": 0,
+              "maximum_score": 0.8599203824996948,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "20c84fb8-6896-4588-baf9-fb6406b87177.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 0,
+              "detected_windows": 0,
+              "maximum_score": 0.0,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "53f3a895-5117-4562-b3ea-3d6e173d38ed.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 0,
+              "maximum_score": 0.9346085786819458,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "580434c2-a189-4007-9a4d-3970e4bc0380.wav",
+              "split": "train",
+              "windows": 8,
+              "candidate_windows": 0,
+              "detected_windows": 0,
+              "maximum_score": 0.0,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "60e1a7c7-4abf-4605-bee0-11b9f2857aaf.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 0,
+              "maximum_score": 0.3186432421207428,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "61500e2c-82b7-4e53-b26c-25c4373a6600.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 1,
+              "detected_windows": 0,
+              "maximum_score": 0.8080209493637085,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "633f0b3f-12bd-4131-8401-cccaa5929355.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 0,
+              "maximum_score": 0.7292195558547974,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "701b841b-cdb9-40b1-8018-31412231b11d.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 0,
+              "detected_windows": 0,
+              "maximum_score": 0.0,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "722f8540-bb69-4e71-8891-62c2ae80a17d.wav",
+              "split": "train",
+              "windows": 7,
+              "candidate_windows": 4,
+              "detected_windows": 0,
+              "maximum_score": 0.10269725322723389,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "72a90a41-1cd3-4ba6-97b9-d6fe22e1c880.wav",
+              "split": "train",
+              "windows": 6,
+              "candidate_windows": 3,
+              "detected_windows": 0,
+              "maximum_score": 0.027294844388961792,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "7b172437-3960-477a-9d28-32d959c66e37.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 1,
+              "detected_windows": 0,
+              "maximum_score": 0.360154926776886,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "7c7156f6-41c6-4e99-8436-f6fbf71597cd.wav",
+              "split": "test",
+              "windows": 7,
+              "candidate_windows": 1,
+              "detected_windows": 0,
+              "maximum_score": 0.03503406047821045,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "8a60ec3e-5789-4972-baee-96f74f0a0310.wav",
+              "split": "test",
+              "windows": 9,
+              "candidate_windows": 0,
+              "detected_windows": 0,
+              "maximum_score": 0.0,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "9024d7bc-c11d-40c5-a912-980f048b2fad.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 0,
+              "detected_windows": 0,
+              "maximum_score": 0.0,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "99866e90-fa1a-44cb-ac13-bc7d304284c2.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 0,
+              "detected_windows": 0,
+              "maximum_score": 0.0,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "c482704e-d7b1-4b78-8f6e-5f54016dffd0.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 0,
+              "maximum_score": 0.8352071642875671,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "e972b774-af22-434a-8bd5-ae0b2463a3ad.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 0,
+              "maximum_score": 0.8639473915100098,
+              "hit_end_seconds": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase_samples": 160,
+      "labels": {
+        "positive": {
+          "recordings": 20,
+          "detected_recordings": 20,
+          "windows": 161,
+          "candidate_windows": 80,
+          "files": [
+            {
+              "file": "08b8fe69-89c1-4375-9222-7ca9ffd2807c.wav",
+              "split": "train",
+              "windows": 8,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.994684100151062,
+              "hit_end_seconds": [
+                5.13,
+                5.77,
+                6.41,
+                7.05
+              ]
+            },
+            {
+              "file": "19914ff0-7782-4253-b85d-6fab1e4eb618.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9920939207077026,
+              "hit_end_seconds": [
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "1f22b4a3-2f1b-4cf8-ab8f-896a5713b022.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9917203187942505,
+              "hit_end_seconds": [
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "20a096b7-544f-4a3b-aec0-a807ef6215cb.wav",
+              "split": "train",
+              "windows": 7,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9950834512710571,
+              "hit_end_seconds": [
+                5.13,
+                5.77,
+                6.41,
+                7.05
+              ]
+            },
+            {
+              "file": "3dc27ad7-3879-44a4-9536-bc661b436e1c.wav",
+              "split": "train",
+              "windows": 8,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9991593360900879,
+              "hit_end_seconds": [
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "5fc9a4c6-7ed5-47d5-a696-8cd557f4ff1f.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9962466955184937,
+              "hit_end_seconds": [
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "601f362e-abaa-4f3f-8181-b75ad70a3cfe.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9982856512069702,
+              "hit_end_seconds": [
+                5.13,
+                5.77,
+                6.41,
+                7.05
+              ]
+            },
+            {
+              "file": "60db1e8f-fd80-4121-b835-4579b188acba.wav",
+              "split": "test",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9919893741607666,
+              "hit_end_seconds": [
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "9326b92e-9bdb-4e05-a87d-74ea6bd118c0.wav",
+              "split": "train",
+              "windows": 6,
+              "candidate_windows": 3,
+              "detected_windows": 3,
+              "maximum_score": 0.990692138671875,
+              "hit_end_seconds": [
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "9c7e009e-ff17-4fad-bd8a-d6a2eb4b18a9.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 5,
+              "detected_windows": 5,
+              "maximum_score": 0.99720698595047,
+              "hit_end_seconds": [
+                3.85,
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "a7b2463b-826a-480f-9ad6-45935b7cd7a3.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9990242123603821,
+              "hit_end_seconds": [
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "b7d681cb-dbf1-4d17-99e4-2b2f9ab1d74b.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9990816116333008,
+              "hit_end_seconds": [
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "c487c413-84b7-46bd-b885-79529a5727b2.wav",
+              "split": "test",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9985560178756714,
+              "hit_end_seconds": [
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "c98e6708-625b-4fa8-b62a-0ab728855eb7.wav",
+              "split": "test",
+              "windows": 6,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9839885234832764,
+              "hit_end_seconds": [
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "cef12b70-eca1-4fc4-9b5e-a69ab62a4aec.wav",
+              "split": "test",
+              "windows": 9,
+              "candidate_windows": 5,
+              "detected_windows": 5,
+              "maximum_score": 0.9976117610931396,
+              "hit_end_seconds": [
+                3.85,
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "d95a68b8-3b63-4f46-a116-7a7a2dd8296f.wav",
+              "split": "train",
+              "windows": 5,
+              "candidate_windows": 3,
+              "detected_windows": 3,
+              "maximum_score": 0.9983377456665039,
+              "hit_end_seconds": [
+                4.49,
+                5.13,
+                5.77
+              ]
+            },
+            {
+              "file": "e49df9ac-a158-4214-a864-9995e6c25b4c.wav",
+              "split": "train",
+              "windows": 6,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.99158775806427,
+              "hit_end_seconds": [
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "e692cb00-f526-4d47-8698-39214cc74a1f.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9977402687072754,
+              "hit_end_seconds": [
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "ec0155de-5d7d-46e4-88a6-3fdba426d01d.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9976527094841003,
+              "hit_end_seconds": [
+                4.49,
+                5.13,
+                5.77,
+                6.41
+              ]
+            },
+            {
+              "file": "ff0688dd-c3f2-461d-9f64-2dc554157787.wav",
+              "split": "train",
+              "windows": 7,
+              "candidate_windows": 4,
+              "detected_windows": 4,
+              "maximum_score": 0.9959657192230225,
+              "hit_end_seconds": [
+                5.13,
+                5.77,
+                6.41,
+                7.05
+              ]
+            }
+          ]
+        },
+        "negative": {
+          "recordings": 20,
+          "detected_recordings": 0,
+          "windows": 171,
+          "candidate_windows": 36,
+          "files": [
+            {
+              "file": "1543b1b4-68cd-499e-95b8-ae255a35bc60.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 0,
+              "detected_windows": 0,
+              "maximum_score": 0.0,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "155e9cb6-b217-4ff3-acd0-6194883dd801.wav",
+              "split": "test",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 0,
+              "maximum_score": 0.6829771995544434,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "185e0300-16e2-4d67-a927-8407d3628244.wav",
+              "split": "test",
+              "windows": 9,
+              "candidate_windows": 1,
+              "detected_windows": 0,
+              "maximum_score": 0.045164555311203,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "1fd8bd94-05c3-4bec-a6ec-a37f71f77b93.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 2,
+              "detected_windows": 0,
+              "maximum_score": 0.7910981178283691,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "20c84fb8-6896-4588-baf9-fb6406b87177.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 0,
+              "detected_windows": 0,
+              "maximum_score": 0.0,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "53f3a895-5117-4562-b3ea-3d6e173d38ed.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 0,
+              "maximum_score": 0.9295392632484436,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "580434c2-a189-4007-9a4d-3970e4bc0380.wav",
+              "split": "train",
+              "windows": 8,
+              "candidate_windows": 0,
+              "detected_windows": 0,
+              "maximum_score": 0.0,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "60e1a7c7-4abf-4605-bee0-11b9f2857aaf.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 0,
+              "maximum_score": 0.3273980915546417,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "61500e2c-82b7-4e53-b26c-25c4373a6600.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 0,
+              "detected_windows": 0,
+              "maximum_score": 0.0,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "633f0b3f-12bd-4131-8401-cccaa5929355.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 0,
+              "maximum_score": 0.6851258873939514,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "701b841b-cdb9-40b1-8018-31412231b11d.wav",
+              "split": "train",
+              "windows": 8,
+              "candidate_windows": 0,
+              "detected_windows": 0,
+              "maximum_score": 0.0,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "722f8540-bb69-4e71-8891-62c2ae80a17d.wav",
+              "split": "train",
+              "windows": 7,
+              "candidate_windows": 4,
+              "detected_windows": 0,
+              "maximum_score": 0.12915131449699402,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "72a90a41-1cd3-4ba6-97b9-d6fe22e1c880.wav",
+              "split": "train",
+              "windows": 6,
+              "candidate_windows": 3,
+              "detected_windows": 0,
+              "maximum_score": 0.048141688108444214,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "7b172437-3960-477a-9d28-32d959c66e37.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 1,
+              "detected_windows": 0,
+              "maximum_score": 0.2900998592376709,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "7c7156f6-41c6-4e99-8436-f6fbf71597cd.wav",
+              "split": "test",
+              "windows": 7,
+              "candidate_windows": 1,
+              "detected_windows": 0,
+              "maximum_score": 0.03882485628128052,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "8a60ec3e-5789-4972-baee-96f74f0a0310.wav",
+              "split": "test",
+              "windows": 9,
+              "candidate_windows": 0,
+              "detected_windows": 0,
+              "maximum_score": 0.0,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "9024d7bc-c11d-40c5-a912-980f048b2fad.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 0,
+              "detected_windows": 0,
+              "maximum_score": 0.0,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "99866e90-fa1a-44cb-ac13-bc7d304284c2.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 1,
+              "detected_windows": 0,
+              "maximum_score": 0.03377839922904968,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "c482704e-d7b1-4b78-8f6e-5f54016dffd0.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 4,
+              "detected_windows": 0,
+              "maximum_score": 0.8418887853622437,
+              "hit_end_seconds": []
+            },
+            {
+              "file": "e972b774-af22-434a-8bd5-ae0b2463a3ad.wav",
+              "split": "train",
+              "windows": 9,
+              "candidate_windows": 3,
+              "detected_windows": 0,
+              "maximum_score": 0.8760597705841064,
+              "hit_end_seconds": []
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "continuous_recordings": {
+    "negative": {
+      "duration_seconds": 74.056,
+      "windows": 111,
+      "candidate_windows": 25,
+      "detected_windows": 0,
+      "maximum_score": 0.9232711791992188,
+      "hit_end_seconds": []
+    },
+    "mixed": {
+      "duration_seconds": 135.88,
+      "windows": 208,
+      "candidate_windows": 76,
+      "detected_windows": 44,
+      "maximum_score": 0.9992257952690125,
+      "hit_end_seconds": [
+        5.12,
+        5.76,
+        11.52,
+        12.16,
+        12.8,
+        18.56,
+        19.2,
+        19.84,
+        20.48,
+        27.52,
+        32.0,
+        32.64,
+        33.28,
+        33.92,
+        40.96,
+        47.36,
+        48.0,
+        48.64,
+        49.28,
+        53.76,
+        54.4,
+        55.04,
+        55.68,
+        61.44,
+        68.48,
+        74.24,
+        74.88,
+        75.52,
+        76.16,
+        82.56,
+        83.2,
+        88.32,
+        88.96,
+        98.56,
+        99.2,
+        99.84,
+        116.48,
+        121.6,
+        122.24,
+        122.88,
+        123.52,
+        124.16,
+        129.92,
+        130.56
+      ],
+      "annotated_positive_events": 20,
+      "detected_positive_events": 17,
+      "hit_windows_outside_positive_events": 0,
+      "positive_events": [
+        {
+          "file": "08b8fe69-89c1-4375-9222-7ca9ffd2807c.wav",
+          "start_seconds": 4.28,
+          "end_seconds": 4.82,
+          "detected": true
+        },
+        {
+          "file": "19914ff0-7782-4253-b85d-6fab1e4eb618.wav",
+          "start_seconds": 9.892000000000001,
+          "end_seconds": 10.932,
+          "detected": true
+        },
+        {
+          "file": "1f22b4a3-2f1b-4cf8-ab8f-896a5713b022.wav",
+          "start_seconds": 17.599999999999998,
+          "end_seconds": 18.099999999999998,
+          "detected": true
+        },
+        {
+          "file": "20a096b7-544f-4a3b-aec0-a807ef6215cb.wav",
+          "start_seconds": 25.520000000000003,
+          "end_seconds": 26.14,
+          "detected": true
+        },
+        {
+          "file": "3dc27ad7-3879-44a4-9536-bc661b436e1c.wav",
+          "start_seconds": 31.008,
+          "end_seconds": 31.648,
+          "detected": true
+        },
+        {
+          "file": "5fc9a4c6-7ed5-47d5-a696-8cd557f4ff1f.wav",
+          "start_seconds": 38.004000000000005,
+          "end_seconds": 38.524,
+          "detected": true
+        },
+        {
+          "file": "601f362e-abaa-4f3f-8181-b75ad70a3cfe.wav",
+          "start_seconds": 46.296,
+          "end_seconds": 46.776,
+          "detected": true
+        },
+        {
+          "file": "60db1e8f-fd80-4121-b835-4579b188acba.wav",
+          "start_seconds": 52.852000000000004,
+          "end_seconds": 53.312,
+          "detected": true
+        },
+        {
+          "file": "9326b92e-9bdb-4e05-a87d-74ea6bd118c0.wav",
+          "start_seconds": 60.564,
+          "end_seconds": 61.344,
+          "detected": true
+        },
+        {
+          "file": "9c7e009e-ff17-4fad-bd8a-d6a2eb4b18a9.wav",
+          "start_seconds": 65.524,
+          "end_seconds": 65.98400000000001,
+          "detected": true
+        },
+        {
+          "file": "a7b2463b-826a-480f-9ad6-45935b7cd7a3.wav",
+          "start_seconds": 73.51599999999999,
+          "end_seconds": 74.15599999999999,
+          "detected": true
+        },
+        {
+          "file": "b7d681cb-dbf1-4d17-99e4-2b2f9ab1d74b.wav",
+          "start_seconds": 80.17999999999999,
+          "end_seconds": 80.72,
+          "detected": true
+        },
+        {
+          "file": "c487c413-84b7-46bd-b885-79529a5727b2.wav",
+          "start_seconds": 86.208,
+          "end_seconds": 86.848,
+          "detected": true
+        },
+        {
+          "file": "c98e6708-625b-4fa8-b62a-0ab728855eb7.wav",
+          "start_seconds": 91.83999999999999,
+          "end_seconds": 92.63999999999999,
+          "detected": false
+        },
+        {
+          "file": "cef12b70-eca1-4fc4-9b5e-a69ab62a4aec.wav",
+          "start_seconds": 96.75999999999999,
+          "end_seconds": 97.2,
+          "detected": true
+        },
+        {
+          "file": "d95a68b8-3b63-4f46-a116-7a7a2dd8296f.wav",
+          "start_seconds": 103.144,
+          "end_seconds": 103.604,
+          "detected": false
+        },
+        {
+          "file": "e49df9ac-a158-4214-a864-9995e6c25b4c.wav",
+          "start_seconds": 108.17599999999999,
+          "end_seconds": 108.87599999999999,
+          "detected": false
+        },
+        {
+          "file": "e692cb00-f526-4d47-8698-39214cc74a1f.wav",
+          "start_seconds": 113.52,
+          "end_seconds": 114.22,
+          "detected": true
+        },
+        {
+          "file": "ec0155de-5d7d-46e4-88a6-3fdba426d01d.wav",
+          "start_seconds": 121.072,
+          "end_seconds": 121.492,
+          "detected": true
+        },
+        {
+          "file": "ff0688dd-c3f2-461d-9f64-2dc554157787.wav",
+          "start_seconds": 128.912,
+          "end_seconds": 129.532,
+          "detected": true
+        }
+      ]
+    },
+    "silence": {
+      "duration_seconds": 60,
+      "windows": 89,
+      "candidate_windows": 0,
+      "detected_windows": 0,
+      "maximum_score": 0.0,
+      "hit_end_seconds": []
+    }
+  },
+  "identical_snapshot_scores": [
+    0.995388925075531,
+    0.995388925075531,
+    0.995388925075531,
+    0.995388925075531,
+    0.995388925075531
+  ],
+  "identical_snapshot_is_deterministic": true,
+  "latency_seconds": {
+    "first_request": 0.0017786999233067036,
+    "warm_candidate_median": 0.10368609998840839,
+    "warm_candidate_p95": 0.13635986999142916,
+    "gated_median": 0.0007380500319413841
+  },
+  "elapsed_seconds": 39.520214700023644,
+  "model_artifacts_unchanged": true
+}

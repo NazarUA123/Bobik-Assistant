@@ -1,0 +1,164 @@
+{
+  "checked_at": "2026-12-31",
+  "models": [
+    {
+      "id": "gemini-3.5-flash-lite",
+      "input_price": 0.3,
+      "output_price": 2.5,
+      "billing": "Free Tier publicado por Google, sujeto a elegibilidad y límites del proyecto. Cuota y acceso de esta cuenta sin verificar; no se garantiza gratuidad. Standard: 0.30 USD entrada / 2.50 USD salida por 1M tokens; salida incluye razonamiento.",
+      "provider": "gemini",
+      "currency": "USD",
+      "price_unit": "1M tokens; Standard API; sin caché ni herramientas",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+        "https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite",
+        "https://ai.google.dev/gemini-api/docs/rate-limits"
+      ],
+      "context": 1048576,
+      "max_output_tokens": 65536,
+      "streaming": null,
+      "tools": true,
+      "speed": null,
+      "available": false,
+      "free_tier_documented": true,
+      "account_access_verified": false
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "input_price": null,
+      "output_price": null,
+      "billing": "Free Tier publicado por Google, sujeto a elegibilidad y límites del proyecto. Cuota y acceso de esta cuenta sin verificar; no se garantiza gratuidad. Standard hasta 31-12-2026: 0.75 USD entrada / 3.75 USD salida; desde 01-01-2027: 1.50 / 7.50 USD por 1M tokens. Salida incluye razonamiento.",
+      "price_schedule": [
+        {
+          "through": "2026-12-31",
+          "input_price": 0.75,
+          "output_price": 3.75
+        },
+        {
+          "from": "2027-01-01",
+          "input_price": 1.5,
+          "output_price": 7.5
+        }
+      ],
+      "provider": "gemini",
+      "currency": "USD",
+      "price_unit": "1M tokens; Standard API; sin caché ni herramientas",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash",
+        "https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash",
+        "https://ai.google.dev/gemini-api/docs/rate-limits"
+      ],
+      "context": 1048576,
+      "max_output_tokens": 65536,
+      "streaming": null,
+      "tools": true,
+      "speed": null,
+      "available": false,
+      "free_tier_documented": true,
+      "account_access_verified": false
+    },
+    {
+      "id": "gemini-3.1-flash-lite",
+      "input_price": 0.25,
+      "output_price": 1.5,
+      "audio_input_price": 0.5,
+      "billing": "Free Tier publicado por Google, sujeto a elegibilidad y límites del proyecto. Cuota y acceso de esta cuenta sin verificar; no se garantiza gratuidad. Standard: 0.25 USD entrada texto/imagen/vídeo (audio: 0.50) / 1.50 USD salida por 1M tokens; salida incluye razonamiento.",
+      "provider": "gemini",
+      "currency": "USD",
+      "price_unit": "1M tokens; Standard API; sin caché ni herramientas",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite",
+        "https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite",
+        "https://ai.google.dev/gemini-api/docs/rate-limits"
+      ],
+      "context": 1048576,
+      "max_output_tokens": 65536,
+      "streaming": null,
+      "tools": true,
+      "speed": null,
+      "available": false,
+      "free_tier_documented": true,
+      "account_access_verified": false
+    },
+    {
+      "id": "gemini-2.5-flash-lite",
+      "input_price": 0.1,
+      "output_price": 0.4,
+      "audio_input_price": 0.3,
+      "access_note": "Google limita el acceso a usuarios que ya lo usaron activamente; no está retirado.",
+      "billing": "Free Tier publicado por Google, sujeto a elegibilidad y límites del proyecto. Cuota y acceso de esta cuenta sin verificar; no se garantiza gratuidad. Acceso restringido a usuarios con uso previo activo. Standard: 0.10 USD entrada texto/imagen/vídeo (audio: 0.30) / 0.40 USD salida por 1M tokens; salida incluye razonamiento.",
+      "provider": "gemini",
+      "currency": "USD",
+      "price_unit": "1M tokens; Standard API; sin caché ni herramientas",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing#gemini-2.5-flash-lite",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-lite",
+        "https://ai.google.dev/gemini-api/docs/pricing#gemini-2.5-flash-lite",
+        "https://ai.google.dev/gemini-api/docs/rate-limits"
+      ],
+      "context": 1048576,
+      "max_output_tokens": 65536,
+      "streaming": null,
+      "tools": true,
+      "speed": null,
+      "available": false,
+      "free_tier_documented": true,
+      "account_access_verified": false
+    },
+    {
+      "id": "gemini-live-1",
+      "context": 131072,
+      "max_output_tokens": 65536,
+      "api_surface": "Live Interactions (WebRTC/WebSocket) o BidiGenerateContent (WebSocket)",
+      "billing": "Free Tier publicado por Google, sujeto a elegibilidad y límites del proyecto. Cuota y acceso de esta cuenta sin verificar; no se garantiza gratuidad. Requiere integración Live; no funciona con el chat/completions actual de BOBIK. Pago por 1M tokens: texto entrada 0.75 / salida 4.50 USD; audio entrada 3.00 / salida 12.00 USD; imagen/vídeo entrada 1.00 USD.",
+      "price_unit": "Tarifas Live por modalidad; consultar fuente",
+      "provider": "gemini",
+      "input_price": null,
+      "output_price": null,
+      "currency": "USD",
+      "source": "https://ai.google.dev/gemini-api/docs/models/gemini-live-1",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/models/gemini-live-1",
+        "https://ai.google.dev/gemini-api/docs/pricing#gemini-live-1",
+        "https://ai.google.dev/gemini-api/docs/rate-limits#gemini-live-1",
+        "https://ai.google.dev/gemini-api/docs/live-api"
+      ],
+      "streaming": true,
+      "tools": true,
+      "speed": null,
+      "available": false,
+      "free_tier_documented": true,
+      "account_access_verified": false,
+      "bobik_chat_compatible": false
+    },
+    {
+      "id": "gemini-live-duplex-1",
+      "context": null,
+      "max_output_tokens": null,
+      "api_surface": "Live Interactions v1beta (WebRTC/WebSocket)",
+      "billing": "Free Tier publicado por Google, sujeto a elegibilidad y límites del proyecto. Cuota y acceso de esta cuenta sin verificar; no se garantiza gratuidad. Requiere integración Live; no funciona con el chat/completions actual de BOBIK. Pago: audio 0.09 USD/min; audio+vídeo 0.105 USD/min, por segundo; además tokens de razonamiento 1.50 USD entrada / 7.50 USD salida por 1M. No destinado a escucha permanente; optimizado para inglés.",
+      "price_unit": "Tiempo de sesión + tokens de razonamiento; consultar fuente",
+      "provider": "gemini",
+      "input_price": null,
+      "output_price": null,
+      "currency": "USD",
+      "source": "https://ai.google.dev/gemini-api/docs/models/gemini-live-duplex-1",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/models/gemini-live-duplex-1",
+        "https://ai.google.dev/gemini-api/docs/pricing#gemini-live-duplex-1",
+        "https://ai.google.dev/gemini-api/docs/rate-limits#gemini-live-duplex-1",
+        "https://ai.google.dev/gemini-api/docs/live-api"
+      ],
+      "streaming": true,
+      "tools": true,
+      "speed": null,
+      "available": false,
+      "free_tier_documented": true,
+      "account_access_verified": false,
+      "bobik_chat_compatible": false
+    }
+  ]
+}

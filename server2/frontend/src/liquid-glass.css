@@ -1,0 +1,252 @@
+/* Apple's Materials HIG: regular glass preserves text contrast; clear is for media.
+   Tint and blur live on ONE backdrop layer, rather than whitening nested surfaces.
+   https://developer.apple.com/design/human-interface-guidelines/materials */
+.liquid-filter-library {position:fixed; width:0; height:0; overflow:hidden; pointer-events:none}
+:root[data-appearance=glass] {
+  --a-glass:rgba(241,248,255,.15);
+  --a-content:rgba(250,253,255,.62);
+  --lg-tint:rgba(244,250,255,.16);
+  --lg-rim:rgba(255,255,255,.8);
+  --lg-rim-low:rgba(88,119,154,.3);
+  --lg-glint:rgba(255,255,255,.15);
+  --lg-blur:10px;
+  --lg-saturation:125%;
+  --lg-on:#1878df;
+  --lg-thumb:rgba(255,255,255,.3);
+  --lg-field:rgba(246,250,255,.36);
+}
+:root[data-appearance=glass][data-theme=dark] {
+  --a-glass:rgba(19,31,49,.2);
+  --a-content:rgba(25,40,60,.66);
+  --lg-tint:rgba(19,33,52,.28);
+  --lg-rim:rgba(224,242,255,.55);
+  --lg-rim-low:rgba(104,141,182,.36);
+  --lg-glint:rgba(195,227,255,.09);
+  --lg-on:#398ff0;
+  --lg-thumb:rgba(224,242,255,.26);
+  --lg-field:rgba(15,28,46,.4);
+}
+/* Do not blur the entire window and then blur every control again. */
+:root[data-appearance=glass] :is(.app,.bobik-web,.web-dock) {
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+:root[data-appearance=glass] :is(.lg-surface,.lg-control) {
+  --lg-scale-x:1; --lg-scale-y:1; --lg-light-x:50%; --lg-light-y:15%; --lg-refraction:blur(0px);
+}
+:root[data-appearance=glass] .lg-surface {
+  position:relative; isolation:isolate;
+  transform:scale(var(--lg-scale-x,1),var(--lg-scale-y,1));
+  transform-origin:50% 50%;
+  border:1px solid var(--lg-rim-low);
+  background:transparent;
+  box-shadow:inset 0 1.5px 1px var(--lg-rim),inset 1px 0 1px #ffffff42,
+    inset 0 -1px 1.5px var(--lg-rim-low),0 12px 32px var(--a-shadow);
+}
+:root[data-appearance=glass] .web-dock.lg-surface {position:fixed}
+:root[data-appearance=glass] :is(.composer,.web-dock,.settings-page section,.web-settings section,.appearance-settings).lg-surface {
+  background:transparent;
+}
+:root[data-appearance=glass] .lg-surface::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  pointer-events:none; border-radius:inherit;
+  background:radial-gradient(ellipse at var(--lg-light-x,50%) var(--lg-light-y,15%),var(--lg-glint),transparent 58%),
+    linear-gradient(150deg,#ffffff0d,transparent 30%,transparent 80%,#ffffff08),
+    linear-gradient(var(--lg-tint),var(--lg-tint));
+  backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-saturation));
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-saturation));
+}
+/* Chromium supports SVG displacement on backdrop-filter; Safari keeps the glass fallback. */
+@supports (backdrop-filter:url("#bobik-liquid-test")) {
+  :root[data-appearance=glass] .lg-surface::before {backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-saturation)) var(--lg-refraction,blur(0px))}
+}
+/* Text-heavy settings use a regular material, with a quieter reflection. */
+:root[data-appearance=glass] :is(.settings-page section,.web-settings section,.appearance-settings).lg-surface {
+  --lg-blur:14px;
+  box-shadow:inset 0 1px 0 var(--lg-rim),inset 0 -1px 0 var(--lg-rim-low),0 8px 25px var(--a-shadow);
+}
+:root[data-appearance=glass] :is(.settings-page,.web-settings) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea) {
+  background:var(--lg-field);
+}
+:root[data-appearance=glass] :is(.composer,.web-dock).lg-surface {
+  border-radius:34px;
+  box-shadow:inset 0 2px 1px var(--lg-rim),inset 1.5px 0 1.5px #ffffff70,
+    inset 0 -1.5px 2px var(--lg-rim-low),0 12px 35px var(--a-shadow),0 1px 3px #1024371a;
+}
+:root[data-appearance=glass] .composer.lg-surface:focus-within {
+  box-shadow:inset 0 2px 1px var(--lg-rim),inset 0 -1px 2px var(--lg-rim-low),
+    0 0 0 2px color-mix(in srgb,var(--a-accent) 28%,transparent),0 16px 38px var(--a-shadow);
+}
+:root[data-appearance=glass] .composer textarea {padding:7px 5px 12px; background:transparent}
+:root[data-appearance=glass] .composer textarea:focus-visible {outline:none}
+:root[data-appearance=glass] .web-dock input:not([type]) {background:var(--lg-tint); border-radius:24px}
+:root[data-appearance=glass] .lg-control {
+  transform:scale(var(--lg-scale-x,1),var(--lg-scale-y,1));
+  transform-origin:center;
+}
+:root[data-appearance=glass] :is(.settings-page,.web-settings) button.lg-control {
+  border-radius:22px; background:var(--lg-tint);
+  box-shadow:inset 0 1px 1px var(--lg-rim),inset 0 -1px 1px var(--lg-rim-low),0 3px 9px var(--a-shadow);
+}
+:root[data-appearance=glass] :is(.settings-page,.web-settings) button.primary {background:var(--a-accent)}
+:root[data-appearance=glass] :is(.settings-page,.web-settings) button.lg-control:hover {background:var(--a-soft)}
+:root[data-appearance=glass] :is(.appearance-choice,.appearance-color) {background:var(--lg-tint); box-shadow:inset 0 1px 0 var(--lg-rim),0 4px 12px var(--a-shadow)}
+:root[data-appearance=glass] :is(.appearance-choice,.appearance-color):has(:checked) {box-shadow:inset 0 1px 0 var(--lg-rim),inset 0 0 0 1px var(--a-accent),0 4px 12px var(--a-shadow)}
+
+/* Every visible button owns its material, highlight and independent spring. */
+:root[data-appearance=glass] :is(.app,.bobik-web) button.lg-bubble {
+  --lg-bubble-fill:var(--lg-tint);
+  --lg-bubble-edge:var(--lg-rim-low);
+  position:relative; isolation:isolate;
+  border:1px solid transparent; border-radius:999px;
+  background:transparent; color:var(--a-text);
+  box-shadow:none;
+  transform:none;
+  transition:color .16s,border-color .16s;
+}
+:root[data-appearance=glass] :is(.app,.bobik-web) button.lg-bubble::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
+  box-sizing:border-box; border:1px solid var(--lg-bubble-edge);
+  box-shadow:inset 0 1px 0 var(--lg-rim),inset 0 -1px 0 var(--lg-rim-low),0 3px 10px var(--a-shadow);
+  transform:scale(var(--lg-scale-x),var(--lg-scale-y)); transform-origin:center;
+  background:radial-gradient(ellipse at var(--lg-light-x) var(--lg-light-y),var(--lg-glint),transparent 62%),
+    linear-gradient(155deg,#ffffff18,transparent 45%,#ffffff08),
+    linear-gradient(var(--lg-bubble-fill),var(--lg-bubble-fill));
+  backdrop-filter:blur(5px) saturate(125%);
+  -webkit-backdrop-filter:blur(5px) saturate(125%);
+}
+@supports (backdrop-filter:url("#bobik-liquid-test")) {
+  :root[data-appearance=glass] :is(.app,.bobik-web) button.lg-bubble::before {
+    backdrop-filter:blur(5px) saturate(125%) var(--lg-refraction);
+  }
+}
+:root[data-appearance=glass] :is(.app,.bobik-web) button.lg-bubble:not(:disabled):hover {--lg-bubble-edge:var(--lg-rim)}
+:root[data-appearance=glass] :is(.app,.bobik-web) button.lg-bubble:is(.primary,.send,.web-primary) {
+  --lg-bubble-fill:var(--a-accent); color:var(--a-on-accent);
+}
+:root[data-appearance=glass] :is(.app,.bobik-web) button.lg-bubble:is([aria-pressed=true],[aria-current=page],.active,.selected) {
+  --lg-bubble-fill:var(--a-soft); --lg-bubble-edge:var(--a-accent); color:var(--a-accent);
+}
+:root[data-appearance=glass] .conversation {gap:5px; padding:3px}
+:root[data-appearance=glass] .conversation.active {background:transparent; box-shadow:none}
+:root[data-appearance=glass] .conversation.active>button:first-child {--lg-bubble-fill:var(--a-soft); --lg-bubble-edge:var(--a-accent)}
+:root[data-appearance=glass] :is(.app,.bobik-web) button.lg-bubble:is(.mini,.quiet,.send) {min-width:30px; min-height:30px}
+:root[data-appearance=glass] .app button.brand.lg-bubble {padding:10px 12px}
+:root[data-appearance=glass] .bobik-web .web-tiles>button.lg-bubble {background:transparent!important; border-radius:24px!important}
+:root[data-appearance=glass] :is(.web-dnd,.web-alarm) button.lg-bubble {--lg-bubble-fill:var(--a-panel)}
+
+/* Keep the actual checkbox: click, Space, label activation and disabled states stay native. */
+:root[data-appearance=glass] input[type=checkbox].lg-switch {
+  appearance:none; -webkit-appearance:none; display:inline-block; vertical-align:middle;
+  flex:0 0 56px; width:56px; height:33px; min-width:56px; margin:2px 0;
+  border-radius:999px; padding:0; cursor:pointer;
+  background:color-mix(in srgb,var(--a-muted) 27%,transparent);
+  border:1px solid var(--lg-rim-low);
+  transition:background-color .22s,border-color .22s;
+  box-shadow:inset 0 1px 3px #0a213a38,inset 0 -1px 0 var(--lg-rim),0 2px 6px var(--a-shadow);
+}
+:root[data-appearance=glass] input[type=checkbox].lg-switch::before {
+  border-radius:inherit; background:linear-gradient(160deg,#ffffff18,transparent 65%);
+  backdrop-filter:blur(4px) var(--lg-refraction,blur(0px));
+}
+:root[data-appearance=glass] input[type=checkbox].lg-switch::after {
+  content:""; position:absolute; left:3px; top:3px; width:25px; height:25px;
+  border-radius:50%; pointer-events:none;
+  background:radial-gradient(ellipse at 25% 5%,#ffffffa6,transparent 43%),
+    linear-gradient(150deg,var(--lg-thumb),#ffffff12);
+  border:1px solid #ffffffbd;
+  box-shadow:inset 0 1px 1px #fff,inset 0 -2px 3px #6c94ba54,0 3px 7px #0a213a40;
+  backdrop-filter:blur(3px) saturate(160%);
+  transform:translateX(0);
+  transition:transform .95s cubic-bezier(.2,1.9,.3,1),border-radius .4s;
+}
+@supports (transition-timing-function:linear(0,1.1,1)) {
+  :root[data-appearance=glass] input[type=checkbox].lg-switch::after {
+    transition-timing-function:linear(0,.08 4%,.5 12%,1.05 22%,1.3 34%,1.21 43%,.93 62%,.96 72%,1.035 85%,1 100%),ease;
+  }
+}
+:root[data-appearance=glass] input[type=checkbox].lg-switch:checked {background:var(--lg-on); border-color:var(--lg-on)}
+:root[data-appearance=glass] input[type=checkbox].lg-switch:checked::after {transform:translateX(22px)}
+:root[data-appearance=glass] input[type=checkbox].lg-switch[data-lg-held=true]::after {transform:translateX(4px) scaleX(1.4) scaleY(.76); border-radius:35%}
+:root[data-appearance=glass] input[type=checkbox].lg-switch:checked[data-lg-held=true]::after {transform:translateX(18px) scaleX(1.4) scaleY(.76)}
+:root[data-appearance=glass] input[type=checkbox].lg-switch:disabled,
+:root[data-appearance=glass] fieldset:disabled input.lg-switch {opacity:.45; cursor:default}
+
+/* Range thumbs share the same elastic glass treatment. */
+:root[data-appearance=glass] :is(.settings-page,.web-settings) input[type=range] {
+  appearance:none; height:8px; padding:0; margin:15px 0; border-radius:8px;
+  background:color-mix(in srgb,var(--a-accent) 20%,var(--a-panel)); border:1px solid var(--lg-rim-low);
+  box-shadow:inset 0 1px 2px #0a213a26;
+}
+:root[data-appearance=glass] input[type=range]::-webkit-slider-thumb {
+  appearance:none; width:28px; height:28px; border-radius:50%; cursor:ew-resize;
+  background:radial-gradient(circle at 30% 10%,#ffffffa6,transparent 50%),var(--lg-thumb);
+  border:1px solid #ffffffed; box-shadow:inset 0 -2px 2px #7396b84a,0 2px 7px var(--a-shadow);
+  transition:transform .85s cubic-bezier(.2,1.9,.3,1);
+}
+:root[data-appearance=glass] input[type=range]:active::-webkit-slider-thumb {transform:scaleX(1.4) scaleY(1.2)}
+:root[data-appearance=glass] input[type=range]::-moz-range-thumb {
+  width:26px; height:26px; border-radius:50%; background:var(--lg-thumb);
+  border:1px solid var(--lg-rim); box-shadow:0 2px 7px var(--a-shadow);
+  transition:transform .85s cubic-bezier(.2,1.9,.3,1);
+}
+:root[data-appearance=glass] input[type=range]:active::-moz-range-thumb {transform:scaleX(1.4) scaleY(1.2)}
+
+/* The glass deforms; native hit areas, text, carets and drag coordinates stay still. */
+:root[data-appearance=glass] :is(.composer,.web-dock,.settings-page section,.web-settings section,.appearance-settings).lg-surface {
+  transform:none; box-shadow:none; border-color:transparent;
+}
+:root[data-appearance=glass] .lg-surface:not(.lg-switch)::before {
+  box-sizing:border-box; border:1px solid var(--lg-rim-low);
+  transform:scale(var(--lg-scale-x),var(--lg-scale-y)); transform-origin:center;
+  box-shadow:inset 0 1px 0 var(--lg-rim),inset 0 -1px 0 var(--lg-rim-low),0 8px 25px var(--a-shadow);
+}
+:root[data-appearance=glass] input.lg-control[type=range],
+:root[data-appearance=glass] input.lg-switch[type=checkbox] {transform:none}
+:root[data-appearance=glass] input.lg-switch::before {transform:scale(var(--lg-scale-x),var(--lg-scale-y))}
+:root[data-appearance=glass] :is(.composer,.web-dock)::after {
+  content:""; position:absolute; inset:2px; border-radius:inherit; pointer-events:none; z-index:-1;
+  opacity:0; box-shadow:inset 0 0 22px color-mix(in srgb,var(--a-accent) 18%,transparent);
+  transition:opacity .24s ease;
+}
+:root[data-appearance=glass] :is(.composer,.web-dock)[data-lg-typing=true]::after {opacity:1}
+
+:root[data-appearance=glass][data-transparency=reduced] {--lg-tint:var(--a-panel); --lg-thumb:var(--a-panel); --lg-field:var(--a-panel); --a-glass:var(--a-panel); --a-content:var(--a-panel)}
+:root[data-appearance=glass][data-transparency=reduced] :is(.composer,.web-dock,.settings-page section,.web-settings section,.appearance-settings).lg-surface {background:var(--a-panel)}
+:root[data-appearance=glass][data-transparency=reduced] :is(.lg-surface,input[type=checkbox].lg-switch)::before,
+:root[data-appearance=glass][data-transparency=reduced] input.lg-switch::after {backdrop-filter:none; -webkit-backdrop-filter:none; background:none}
+:root[data-appearance=glass][data-transparency=reduced] input.lg-switch::after {background:var(--a-panel)}
+:root[data-appearance=glass][data-transparency=reduced] :is(.app,.bobik-web) button.lg-bubble::before {
+  background:var(--lg-bubble-fill); backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  :root[data-appearance=glass] {--lg-tint:var(--a-panel); --lg-thumb:var(--a-panel); --lg-field:var(--a-panel); --a-glass:var(--a-panel); --a-content:var(--a-panel)}
+  :root[data-appearance=glass] :is(.composer,.web-dock,.settings-page section,.web-settings section,.appearance-settings).lg-surface {background:var(--a-panel)}
+  :root[data-appearance=glass] :is(.lg-surface,input[type=checkbox].lg-switch)::before,
+  :root[data-appearance=glass] input.lg-switch::after {backdrop-filter:none; -webkit-backdrop-filter:none; background:none}
+  :root[data-appearance=glass] input.lg-switch::after {background:var(--a-panel)}
+  :root[data-appearance=glass] :is(.app,.bobik-web) button.lg-bubble::before {
+    background:var(--lg-bubble-fill); backdrop-filter:none; -webkit-backdrop-filter:none;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  :root[data-appearance=glass] :is(.lg-surface,.lg-control) {transform:none!important}
+  :root[data-appearance=glass] input.lg-switch::after {transition:none!important}
+  :root[data-appearance=glass] input.lg-switch[data-lg-held=true]::after {transform:translateX(0)}
+  :root[data-appearance=glass] input.lg-switch:checked[data-lg-held=true]::after {transform:translateX(22px)}
+  :root[data-appearance=glass] input[type=range]:active::-webkit-slider-thumb {transform:none}
+  :root[data-appearance=glass] input[type=range]:active::-moz-range-thumb {transform:none}
+  :root[data-appearance=glass] :is(.lg-surface,.lg-control)::before {transform:none!important}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  :root[data-appearance=glass] {--lg-tint:var(--a-panel); --lg-field:var(--a-panel); --a-glass:var(--a-panel); --a-content:var(--a-panel)}
+  :root[data-appearance=glass] :is(.composer,.web-dock,.settings-page section,.web-settings section,.appearance-settings).lg-surface {background:var(--a-panel)}
+}
+@media(forced-colors:active) {
+  :root[data-appearance=glass] .lg-surface {background:Canvas; color:CanvasText; box-shadow:none; transform:none}
+  :root[data-appearance=glass] .lg-surface::before {display:none}
+  :root[data-appearance=glass] input[type=checkbox].lg-switch {appearance:auto; min-width:22px; width:22px; height:22px; flex-basis:22px}
+  :root[data-appearance=glass] input.lg-switch::after {display:none}
+  :root[data-appearance=glass] input[type=range] {appearance:auto}
+  :root[data-appearance=glass] :is(.app,.bobik-web) button.lg-bubble {background:ButtonFace; color:ButtonText; border:1px solid ButtonText; box-shadow:none; transform:none}
+  :root[data-appearance=glass] :is(.app,.bobik-web) button.lg-bubble::before {display:none}
+}
