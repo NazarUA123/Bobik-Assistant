@@ -1,6 +1,6 @@
 # Proyecto Android: Cara de Gato (Android 5.0+)
 
-> Prototipo WebView archivado. [Instalación nativa actual](../../INICIO_RAPIDO_WINDOWS.md).
+> Prototipo WebView archivado. [Instalación actual](../LAPTOP_QUICKSTART.md). Las rutas originales del código están ahora bajo `legacy/`.
 
 ## Ubicación
 `/home/admin/Desktop/ARDUINO+ESP32 CAR/CAT_FACE_APP/android/`

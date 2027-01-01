@@ -1,6 +1,8 @@
 # BOBIK Assistant
 
-![BOBIK — Tu compañero. A tu manera.](docs/media/bobik-poster.png)
+![BOBIK — Tu compañero. A tu manera.](docs/media/bobik-poster.gif)
+
+[Póster estático de alta resolución](docs/media/bobik-poster.png) · [Mapa de carpetas](docs/STRUCTURE.md)
 
 Asistente del gato para Android y para PC con teclado y voz. Incluye servidor local, web LAN, Whisper/Piper, español y ucraniano, recetas, compra, avisos, Tiempo y conexión opcional de Google Calendar.
 
@@ -52,6 +54,10 @@ El instalador raíz prepara **server2**, el producto actual. Lee [instalación y
 
 ## Descargar modelos de voz
 
+Para un **Celeron con Linux Mint y 4 GB**, usa [BOBIK Lite](docs/LITE.md): `bash install.sh --lite`, después `bash scripts/start-lite.sh`. Whisper tiny multilingüe y Piper x_low español/ucraniano, unos120 MB de modelos; web y API en un único proceso local. La precisión es menor y falta probar rendimiento en ese hardware.
+
+Para trasladar tus ajustes, claves y modelos en un USB, consulta [la migración privada](docs/USB_MIGRATION.md). Tus datos personales no forman parte de este repositorio.
+
 Desde `server2`, después de instalar con `-Full` o `--full`:
 
 ```powershell
@@ -82,7 +88,7 @@ La administración escucha solo en localhost. El acceso desde otro equipo requie
 ## Estructura y estado real
 
 - `server2/`: servidor y web actuales; `android/`: app móvil; `firmware/`: ESP32.
-- `src/`, `versiones/`, `voz/`: implementaciones anteriores conservadas como referencia.
+- `legacy/`: implementaciones anteriores y demos conservadas como referencia.
 - `docs/`: instrucciones, historial, pruebas y siguientes tareas.
 
 La guía enseña al modelo cómo usar BOBIK; no cambia sus pesos. Nemotron Ultra y edición autónoma de app/servidor siguen pendientes. Google requiere configuración OAuth y consentimiento propios. La generación de recetas ucranianas con el modelo real todavía puede fallar y se rechaza si el idioma es incorrecto. Consulta [estado y comprobaciones](docs/PROJECT_STATE.md) antes de dar una función por validada.

@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../legacy" && pwd)"
 BACKEND_DIR="$PROJECT_ROOT/src/backend"
 FRONTEND_DIR="$PROJECT_ROOT/src/frontend"
 VENV_DIR="$PROJECT_ROOT/.venv"
@@ -74,11 +74,11 @@ echo "=========================================="
 echo ""
 echo "Para ejecutar BOBIK:"
 echo "  1. Activa el entorno virtual:"
-echo "     source .venv/bin/activate"
+echo "     source legacy/.venv/bin/activate"
 echo "  2. Ejecuta el backend:"
 echo "     ./scripts/start.sh  # 127.0.0.1:8001"
 echo "  3. (Opcional) Ejecuta el frontend en desarrollo:"
-echo "     cd src/frontend && npm run dev"
+echo "     cd legacy/src/frontend && npm run dev"
 echo ""
 echo "Luego abre tu navegador en http://127.0.0.1:3000"
 echo ""

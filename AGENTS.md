@@ -6,7 +6,7 @@ Estas instrucciones se aplican a todo el repositorio y a todos los agentes que t
 
 1. Lee `docs/PROJECT_STATE.md`, `docs/NEXT_STEPS.md` y las últimas entradas de `docs/WORKLOG.md`.
 2. Comprueba el estado de Git. Conserva todos los cambios locales ajenos; no uses reset, clean ni descartes sin autorización expresa.
-3. El producto actual es `server2/` y `android/`. `src/`, `versiones/` y las notas históricas contienen implementaciones anteriores; no las confundas con el servidor actual.
+3. El producto actual es `server2/` y `android/`. `legacy/` y las notas históricas contienen implementaciones anteriores; no las confundas con el servidor actual. Consulta `docs/STRUCTURE.md` para orientarte.
 4. Cuando el usuario pida subagentes, organiza parejas de implementación y revisión, con archivos asignados para evitar sobrescrituras.
 
 ## Registro obligatorio en cada tarea

@@ -31,8 +31,9 @@ def bilingual_language_detection(detected):
 
 
 class Audio:
-    def __init__(self, root, settings):
+    def __init__(self, root, settings, *, lite=False):
         self.root, self.settings = root, settings
+        self.lite = lite
         self._whisper = None
         self._voices = {}
         self.stt_lock = threading.Lock()
@@ -104,14 +105,15 @@ class Audio:
                         return bilingual_language_detection(super().detect_language(*args, **kwargs))
 
                 self._whisper = BilingualWhisper(str(self.root / 'whisper'), device='cpu', compute_type='int8',
-                                                cpu_threads=4, local_files_only=True)
+                                                cpu_threads=2 if self.lite else 4, local_files_only=True,
+                                                **({'num_workers': 1} if self.lite else {}))
             cfg = self.settings()
             language = cfg.get('language', 'es')
             # Keep auto-detection neutral; a Spanish prompt biases Ukrainian clips.
             prompt = {'es': 'Conversación con BOBIK, asistente personal.',
                       'uk': 'Розмова з Бобіком, особистим помічником.'}.get(language)
             segments, info = self._whisper.transcribe(io.BytesIO(raw), language=None if language == 'auto' else language,
-                vad_filter=True, beam_size=3, condition_on_previous_text=False, initial_prompt=prompt)
+                vad_filter=True, beam_size=1 if self.lite else 3, condition_on_previous_text=False, initial_prompt=prompt)
             result = [{'text': s.text.strip(), 'start': s.start, 'end': s.end} for s in segments]
         return {'text': ' '.join(s['text'] for s in result).strip(), 'language': info.language, 'segments': result}
 
@@ -128,7 +130,22 @@ class Audio:
         if voice_id not in self._voices:
             # Bound memory to the currently selected voice.
             self._voices.clear()
-            self._voices[voice_id] = voice_class.load(str(self.root / 'piper' / (voice_id + '.onnx')))
+            path = self.root / 'piper' / (voice_id + '.onnx')
+            if self.lite:
+                import onnxruntime as ort
+                if installed('piper_tts'):
+                    from piper_tts.config import PiperConfig
+                else:
+                    from piper.config import PiperConfig
+                options = ort.SessionOptions()
+                options.intra_op_num_threads = 1
+                options.inter_op_num_threads = 1
+                options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+                self._voices[voice_id] = voice_class(
+                    session=ort.InferenceSession(str(path), sess_options=options, providers=['CPUExecutionProvider']),
+                    config=PiperConfig.from_dict(json.loads(Path(str(path) + '.json').read_text(encoding='utf-8'))))
+            else:
+                self._voices[voice_id] = voice_class.load(str(path))
         return self._voices[voice_id]
 
     def warm_tts(self):

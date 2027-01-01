@@ -1,6 +1,6 @@
 # BOBIK web · Registro histórico de pruebas
 
-Resultados de la última revisión: [informe funcional](../../NIGHTLY_REPORT.md).
+Resultados de la revisión histórica: [informe funcional Nightly](../historico/NIGHTLY_REPORT.md). Las rutas `src/` de este documento pertenecen ahora a `legacy/`; estos resultados no validan el producto actual.
 
 | Prueba | Estado | Notas |
 |--------|--------|-------|

@@ -1,6 +1,6 @@
 # Firmware del coche BOBIK
 
-Configuración general: [Inicio rápido para Windows](../INICIO_RAPIDO_WINDOWS.md).
+Configuración general actual: [Inicio desde otro equipo](../docs/LAPTOP_QUICKSTART.md). El [inicio rápido Nightly](../docs/historico/INICIO_RAPIDO_WINDOWS.md) se conserva como histórico.
 
 ## Del mando a las ruedas
 

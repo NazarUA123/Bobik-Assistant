@@ -17,7 +17,7 @@ from fastapi import HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, PlainTextResponse
 from websockets.asyncio.client import connect
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 VOICE = Path(os.getenv('BOBIK_VOICE_DIR', ROOT.parent.parent / 'BOBIK_VOICE' / 'server'))
 sys.path.insert(0, str(VOICE))
 from app.main import app, state

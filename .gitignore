@@ -63,7 +63,7 @@ _netrc
 build/
 android/.gradle/
 android/local.properties
-src/models/vosk-model*/
+legacy/src/models/vosk-model*/
 dist/
 
 # Node.js
@@ -88,8 +88,12 @@ env/
 /data/
 /server2/data/
 /server2/models/
+/server2/data-lite/
+/server2/models-lite/
+/server2/.venv-lite/
+**/data-usb*/
 /server2/secrets/
-/src/models/
+/legacy/src/models/
 *.apk
 *.aab
 /.publication/

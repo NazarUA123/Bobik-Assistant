@@ -5,7 +5,7 @@ Fecha: 31/12/2026. Alcance: `bobik-compilar/`. No se modificó la copia `bobik-a
 ## Alcance de la entrega
 
 - El instalador de la raíz prepara **Server 2** (`server2/`, backend 8000 y panel 3000), que corresponde al flujo Android actual.
-- Los instaladores de `scripts/` preparan la aplicación web independiente de `src/` (backend 8001). No son intercambiables con Server 2.
+- Los instaladores de `scripts/` preparan la aplicación web histórica independiente de `legacy/src/` (backend 8001), con entorno propio `legacy/.venv/`. No son intercambiables con Server 2; esta revisión precede a la reorganización de carpetas.
 - La APK es un artefacto Android independiente. Instalar el servidor de escritorio no instala ni compila automáticamente la APK.
 - Se conservan los cambios de trabajo existentes. Esta revisión no realiza commits, pushes ni instalaciones globales.
 

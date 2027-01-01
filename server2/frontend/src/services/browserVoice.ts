@@ -56,6 +56,7 @@ export class BrowserVoice {
   live: 'follow_up' | 'auto' | 'off' = 'follow_up'
   volume = .95
   active = false
+  pushToTalk = false
   speaking = false
   get recording() {return this.mode === 'command' || this.mode === 'follow'}
   constructor(private state: (s: string) => void, private text: (s: string) => Promise<void>, private fail: (s: string) => void, private interrupt: () => void) {}
@@ -129,7 +130,7 @@ export class BrowserVoice {
       throw error
     } finally {this.opening = false}
   }
-  private wake() {this.mode = this.active ? 'wake' : 'off'; this.ring = []; this.state(this.active ? 'Mic activo · di BOBIK' : 'Micrófono desactivado')}
+  private wake() {if (this.pushToTalk) {this.stop(); return}; this.mode = this.active ? 'wake' : 'off'; this.ring = []; this.state(this.active ? 'Mic activo · di BOBIK' : 'Micrófono desactivado')}
   listen() {
     this.stopSpeech(); this.interrupt(); this.mode = 'command'; this.command = []; this.ring = []
     this.started = performance.now(); this.lastSpeech = this.started; this.hasSpeech = false
@@ -167,7 +168,7 @@ export class BrowserVoice {
       if (!this.hasSpeech && this.command.length > 16000) this.command.splice(0, this.command.length - 16000)
       if (this.hasSpeech && now - this.lastSpeech > 950 || this.command.length >= 240000) void this.transcribe()
       else if (!this.hasSpeech && !(this.mode === 'follow' && this.live === 'auto') && now - this.started > 8000) this.wake()
-    } else if ((this.mode === 'wake' || this.speaking) && this.ring.length >= 16000 && now - this.lastDetect > 650 && !this.detecting) {
+    } else if (!this.pushToTalk && (this.mode === 'wake' || this.speaking) && this.ring.length >= 16000 && now - this.lastDetect > 650 && !this.detecting) {
       this.lastDetect = now; void this.detect()
     }
   }
@@ -254,7 +255,7 @@ export class BrowserVoice {
       await new Promise<void>(resolve => {this.finishPlayback = resolve; source.onended = () => {gain.disconnect(); source.disconnect(); resolve()}; source.start()})
       if (epoch === this.playbackEpoch) {
         this.speaking = false; this.source = undefined; this.reference = undefined; this.finishPlayback = undefined
-        if (this.active && this.live !== 'off') {
+        if (this.active && this.live !== 'off' && !this.pushToTalk) {
           this.mode = 'follow'; this.command = []; this.hasSpeech = false; this.started = performance.now(); this.lastSpeech = this.started
           this.state(this.live === 'auto' ? 'Live automático · te escucho' : 'Te escucho durante 8 segundos…'); this.cue()
         } else this.wake()

@@ -39,6 +39,17 @@ test('eight-second live silence returns to wake without STT',async()=>{
   assert.equal(voice.mode,'wake');assert.equal(calls,0);voice.stop()
 })
 
+test('Lite push-to-talk closes the mic on silence and never polls wakeword during playback',()=>{
+  let calls=0,released=0;globalThis.voiceApi=()=>{calls++;throw Error('No wakeword in Lite')}
+  const {voice}=make();voice.pushToTalk=true;voice.active=true;voice.mode='busy';voice.speaking=true
+  voice.stream={getTracks:()=>[{stop(){released++}}]}
+  voice.accept(new Float32Array(16000))
+  assert.equal(calls,0)
+  voice.speaking=false;voice.mode='command';voice.started=performance.now()-8100
+  voice.accept(new Float32Array(1600))
+  assert.equal(voice.active,false);assert.equal(voice.mode,'off');assert.equal(released,1);assert.equal(calls,0)
+})
+
 test('Auto keeps waiting for speech with a bounded pre-roll instead of timing out',()=>{
   let calls=0;globalThis.voiceApi=()=>{calls++;throw Error('Unexpected STT')}
   const {voice}=make();voice.active=true;voice.mode='follow';voice.live='auto';voice.started=performance.now()-70000

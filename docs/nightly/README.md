@@ -1,6 +1,6 @@
 # BOBIK · Informe visual de la versión 2.5
 
-[Guía de uso](../../INICIO_RAPIDO_WINDOWS.md) · [Informe funcional](../../NIGHTLY_REPORT.md) · [Abrir las vistas](http://127.0.0.1:8769/cara?vistas=1) · [Ver la secuencia sin animación](anim-voice-review.jpg)
+[Guía de uso histórica](../historico/INICIO_RAPIDO_WINDOWS.md) · [Informe funcional histórico](../historico/NIGHTLY_REPORT.md) · [Abrir las vistas del servidor antiguo](http://127.0.0.1:8769/cara?vistas=1) · [Ver la secuencia sin animación](anim-voice-review.jpg)
 
 ![Secuencia de muestra de la demo web: escucha, lectura y mensajes](bobik-voz.gif)
 

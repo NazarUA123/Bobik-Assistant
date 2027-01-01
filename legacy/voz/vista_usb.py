@@ -2,7 +2,7 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-face = Path(__file__).resolve().parents[1]/'android/app/src/main/assets/cara_combinada.html'
+face = Path(__file__).resolve().parents[2]/'android/app/src/main/assets/cara_combinada.html'
 demo = '''<script>
 var pasos=['normal','escuchar','pensar','hablar','normal','mirar','dormido'];
 var paso=0, inicio=Date.now();

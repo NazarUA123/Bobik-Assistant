@@ -153,6 +153,39 @@ def mutate(db, action):
     return {'state': state, 'reply': reply}
 
 
+def install_local_browser(app, db, *, push_to_talk=False):
+    """Desktop UI routes for create_app's loopback + session protected server.
+
+    This is not installed on the LAN gateway. HTTPS browser pairing there stays
+    unchanged; the local desktop already passes main.local_security checks.
+    """
+    prepare(db)
+
+    @app.get('/api/web/session')
+    async def local_session():
+        return {'paired': True, 'local': True, 'push_to_talk': push_to_talk}
+
+    @app.get('/api/web/state')
+    async def local_state():
+        return snapshot(db)
+
+    @app.post('/api/web/action')
+    async def local_action(request: Request):
+        raw = await bounded_body(request, 24000)
+        try:
+            data = json.loads(raw)
+        except (ValueError, RecursionError):
+            raise HTTPException(422, 'Acción inválida') from None
+        if not isinstance(data, dict):
+            raise HTTPException(422, 'Acción inválida')
+        return mutate(db, data)
+
+    @app.post('/api/web/logout')
+    async def local_logout():
+        # Reopening the local desktop establishes a fresh main API session.
+        return {'paired': False}
+
+
 def install_browser(app, db, dist=None):
     prepare(db)
     failures = []  # Global bounded pairing throttle; cannot bypass by inventing IPs.

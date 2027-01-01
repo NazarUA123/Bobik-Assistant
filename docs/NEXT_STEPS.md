@@ -10,6 +10,10 @@ Para continuar desde el portátil, empieza por `LAPTOP_QUICKSTART.md`. Lo que re
 
 ## Producto pendiente
 
+- Organización en legacy/, póster animado, Lite y herramientas USB implementados y revisados; no requieren más implementación para esta entrega. Verificar el contenido de F:\BOBIK-PORTATIL antes de expulsarlo y ejecutar su asistente correspondiente en el portátil.
+- Probar instalación y medidas de RAM/latencia/CPU de Lite en el Chromebook Mint4 GB. Whisper tiny y Piper x_low sacrifican precisión/calidad; comprobar frases humanas y altavoz.
+- La copia USB del usuario contiene claves y datos SIN CIFRAR por petición expresa. Mantenerla privada y fuera de GitHub; eliminar o protegerla cuando deje de necesitarse.
+
 - Probar instalación completa desde cero en Windows y Linux; validar alcance Linux y proveedores con credenciales sin debilitar almacenamiento.
 - Pruebas humanas en otro PC LAN: certificado, micro, audio/eco y teclado; pruebas de botones y altavoz Android.
 - Configurar OAuth de Google Calendar por instalación y comprobar una sincronización consentida real.

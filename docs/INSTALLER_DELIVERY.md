@@ -1,7 +1,7 @@
 # Entrega de instaladores — 01/01/2027
 
 Los puntos de entrada de la raíz instalan **Server 2**, el servicio actual del
-proyecto Android 2.10.4-bilingual26. No instalan la aplicación web histórica `src/`.
+proyecto Android 2.10.4-bilingual26. No instalan la aplicación web histórica `legacy/src/`.
 La APK se instala por separado desde la publicación de GitHub.
 
 ## Windows 10/11
@@ -66,7 +66,7 @@ npm run preview -- --host 127.0.0.1 --port 3000 --strictPort
 
 Abre <http://127.0.0.1:3000>; Ctrl+C detiene cada servicio en su terminal. El
 frontend configurado dirige `/api` al backend 8000. No uses `scripts/start.sh`
-para este flujo: pertenece a la aplicación histórica en `src/` (backend 8001).
+para este flujo: pertenece a la aplicación histórica en `legacy/src/` (backend 8001), con entorno propio `legacy/.venv/`.
 
 **Límite funcional:** Server 2 protege credenciales con Windows DPAPI. En
 Linux/macOS no se pueden guardar/leer claves de proveedores, secretos de Google

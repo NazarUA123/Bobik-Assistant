@@ -1,10 +1,12 @@
 # BOBIK Nightly · Informe del 31 de diciembre de 2026
 
+> Archivado el 2027-01-01. Este documento conserva versiones, pruebas y estado del teléfono de una entrega anterior; no describe su estado actual. Para instalar el producto actual consulta [la guía del portátil](../LAPTOP_QUICKSTART.md). Los BAT y el código antiguo están en [legacy/](../../legacy/README.md); los comandos que afectan a Android o scripts siguen partiendo de la raíz del repositorio.
+
 **BOBIK 2.5.1 Nightly (código 16) instalado en el ZTE Blade A452 con Android 5.1, API 22.** HOME preferida: `com.example.catface/.MainActivity`. Conexión WiFi verificada en `192.168.0.42:8769` desde `192.168.0.79`. Micrófono apagado al terminar las comprobaciones. El panel indica que falta la clave de Gemini.
 
-[Guía de uso y recuperación](INICIO_RAPIDO_WINDOWS.md) · [Panel local](http://127.0.0.1:8769/) · [APK nativo](../APK/BOBIK-2.5.1-NIGHTLY-debug.apk) · [Informe visual](docs/nightly/README.md)
+[Guía de uso y recuperación](INICIO_RAPIDO_WINDOWS.md) · [Panel local](http://127.0.0.1:8769/) · [APK nativo](../../../APK/BOBIK-2.5.1-NIGHTLY-debug.apk) · [Informe visual](../nightly/README.md)
 
-![Lectura real de Windows en el ZTE](docs/nightly/zte25-read-2.png)
+![Lectura real de Windows en el ZTE](../nightly/zte25-read-2.png)
 
 ## Entrega y revisión de la versión 2.5
 
@@ -15,8 +17,8 @@
 - **Rendimiento de voz:** en el PC, inferencias parciales de unos 2,05–2,11 s con el motor principal. Con `base` en caché, 0,515–0,625 s en la prueba separada del código actualizado. Son tiempos de cálculo con una muestra, a los que hay que añadir la captura y la activación. La instalación funciona también sin ese modelo secundario.
 - **Interfaz:** se recorrieron por ratón las 15 vistas físicas en 2.5.0 y la web en tres tamaños y como HTML local. En 2.5.1 se comprobó el temporizador: empezó en 12:00 y al volver desde la lista continuaba en 11:57. Se recuperó la conexión al salir. Las vistas usan datos de muestra y mantienen la conducción y la captura pausadas.
 - **Regresión:** 49 pruebas de voz, 32 de FastAPI y 3 de React correctas. Diez avisos de obsolescencia en el backend. Vite compiló 1.471 módulos en una ruta temporal. Se corrigieron nombres de proveedores, fallos HTTP y de streaming, codificación de las URL y aislamiento de SQLite y red en pruebas. Se comprobaron la sintaxis de PowerShell y Bash; los instaladores y el despliegue remoto no se ejecutaron.
-- **Coche:** simulaciones de `CarLink` y `Gamepad` en JVM y de los dos `.ino` con MSVC correctas. Incluyen rearme en neutro, cambio de destino, límites, AP, pérdida de red, tiempos de 400/401 ms y desbordamiento del reloj. Si el emisor sigue repitiendo una orden antigua, el temporizador del receptor no distingue la ausencia de eventos del mando. [Cableado y límites antes de alimentar](firmware/README.md).
-- **Organización:** índice local `00-INICIO.html`, inventario [SHA256SUMS](../APK/SHA256SUMS.txt), [mapa del código](README.md) y comprobador `scripts/verificar_proyecto.py --pruebas`. Las cinco notas de FastAPI/React están en `docs/web/` y los tres documentos de prototipos en `docs/historico/`. Se conservaron instalaciones previas, respaldos, datos y cambios locales. Sin commit ni publicación.
+- **Coche:** simulaciones de `CarLink` y `Gamepad` en JVM y de los dos `.ino` con MSVC correctas. Incluyen rearme en neutro, cambio de destino, límites, AP, pérdida de red, tiempos de 400/401 ms y desbordamiento del reloj. Si el emisor sigue repitiendo una orden antigua, el temporizador del receptor no distingue la ausencia de eventos del mando. [Cableado y límites antes de alimentar](../../firmware/README.md).
+- **Organización:** índice local `00-INICIO.html`, inventario [SHA256SUMS](../../../APK/SHA256SUMS.txt), [mapa del código](../../README.md) y comprobador `scripts/verificar_proyecto.py --pruebas`. Las cinco notas de FastAPI/React están en `docs/web/` y los tres documentos de prototipos en `docs/historico/`. Se conservaron instalaciones previas, respaldos, datos y cambios locales. Sin commit ni publicación.
 - **Revisión por agentes:** `bobik-android` (gestos, paneles, ciclo de vida), `bobik-voz` (eventos SAPI, Live y parciales), `bobik-robotica` (simulación y documentación), `bobik-qa` (regresión, backend y consumo), `general` (panel y React) y `programador` (trabajo previo). Integración y validación conjunta en Windows y el ZTE.
 
 Los apartados siguientes conservan el historial de recuperación y las medidas de las primeras versiones. Sus puertos y APK corresponden a esas versiones.
@@ -81,7 +83,7 @@ El archivo `com.example.catface.apk` de esa carpeta es la versión 1.2 archivada
 | Voz local | Whisper con voz sintética reconoció «Hey Bobik», «Hey Bobik, dime la hora» y «Ey Bobic»; ignoró «Hola, buenos días». «Oye Bobik» se transcribió como «Bobiq» y falló. Una prueba WebSocket con 191 bloques regresó a espera al faltar la clave. |
 | Emulador API 34, versión 2.0 | Inicio en frío como HOME, una actividad y una WebView, suspensión, despertar y reconexión. Grabación a 16 kHz con 682 bloques recibidos. En una variante temporal con servidor simulado se procesaron 2,48 s de audio a 24 kHz y se reanudó la grabación. El APK entregado apunta a 8767. |
 
-![Menú de BOBIK en el ZTE](docs/nightly/zte-nativo-menu.png)
+![Menú de BOBIK en el ZTE](../nightly/zte-nativo-menu.png)
 
 ## Pendientes y límites
 

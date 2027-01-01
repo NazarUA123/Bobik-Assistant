@@ -5,7 +5,7 @@
 
 $ErrorActionPreference = "Stop"
 $SCRIPT_DIR = Split-Path -Parent $PSScriptRoot
-$PROJECT_ROOT = Resolve-Path $SCRIPT_DIR
+$PROJECT_ROOT = Resolve-Path (Join-Path $SCRIPT_DIR 'legacy')
 $BACKEND_DIR = Join-Path $PROJECT_ROOT "src/backend"
 $FRONTEND_DIR = Join-Path $PROJECT_ROOT "src/frontend"
 
@@ -85,7 +85,7 @@ Write-Host ""
 Write-Host "Para ejecutar BOBIK:" -ForegroundColor Yellow
 Write-Host '  Backend: .\scripts\start.ps1 (127.0.0.1:8001)'
 if ($nodeAvailable) {
-    Write-Host '  En otra consola: npm.cmd --prefix src/frontend run dev'
+    Write-Host '  En otra consola desde la raíz: npm.cmd --prefix legacy/src/frontend run dev'
     Write-Host '  Panel web: http://127.0.0.1:3000' -ForegroundColor Green
 }
 Write-Host ""

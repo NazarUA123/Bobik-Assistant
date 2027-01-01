@@ -15,7 +15,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 BLOCKED_DIRS = {'.git', '.venv', 'venv', 'env', 'node_modules', 'build', 'dist',
                 '.gradle', '__pycache__', '.pytest_cache', '.ruff_cache', '.mypy_cache',
-                '.opencode', '.vscode', '.idea', 'data', 'models', 'secrets', '.ssh'}
+                '.opencode', '.vscode', '.idea', 'data', 'models', 'secrets', '.ssh',
+                'data-lite', 'models-lite', '.venv-lite', 'data-usb', 'models-usb',
+                '.venv-usb', 'data-usb-lite'}
 BLOCKED_SUFFIXES = {'.apk', '.aab', '.db', '.sqlite', '.sqlite3', '.dpapi', '.log',
                     '.key', '.pem', '.pfx', '.p12', '.jks', '.keystore', '.pyc', '.pyd',
                     '.wav', '.mp3', '.ogg', '.flac', '.mp4'}

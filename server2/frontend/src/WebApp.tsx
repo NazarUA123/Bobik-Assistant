@@ -185,7 +185,7 @@ export default function WebApp() {
     wakeLock.current = await (navigator as any).wakeLock.request('screen')
   }
   useEffect(() => {
-    api('/web/session').then(() => setPaired(true)).catch(() => setPaired(false))
+    api('/web/session').then(session => {engine.pushToTalk = Boolean(session.push_to_talk); setPaired(true)}).catch(() => setPaired(false))
     return () => {cancel(); engine.dispose(); void wakeLock.current?.release()}
   }, [])
   useEffect(() => {

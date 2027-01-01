@@ -1,4 +1,4 @@
-"""Comprueba la entrega local de BOBIK sin abrir servicios, micrófono, ADB ni motores."""
+"""Comprueba la antigua entrega Nightly local; no valida el producto Server 2 actual."""
 import argparse
 import base64
 import hashlib
@@ -11,6 +11,7 @@ from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
+LEGACY = ROOT / 'legacy'
 DESK = ROOT.parent
 APK = DESK / 'APK'
 
@@ -28,7 +29,7 @@ def delivery():
     gradle = read(ROOT / 'android/app/build.gradle.kts')
     version = re.search(r'versionName\s*=\s*"([\d.]+)-nightly"', gradle)[1]
     port = re.search(r'"bobik.port"\).orElse\("(\d+)"', gradle)[1]
-    server = read(ROOT / 'voz/nightly.py')
+    server = read(LEGACY / 'voz/nightly.py')
     check(re.search(rf'^PORT = {port}$', server, re.M), 'Puerto distinto en voz y Android')
     filename = f'BOBIK-{version}-NIGHTLY-debug.apk'
     entries = {}
@@ -53,7 +54,7 @@ def delivery():
     check(read(DESK/'BOBIK-Vistas.html') == source, 'Regenera BOBIK-Vistas.html')
     check(read(DESK/'BOBIK-Demo.html') == before+'/*FOTOS_INICIO*/{}/*FOTOS_FIN*/'+after, 'Regenera BOBIK-Demo.html')
 
-    docs = [ROOT/'README.md', ROOT/'INICIO_RAPIDO_WINDOWS.md', ROOT/'NIGHTLY_REPORT.md',
+    docs = [ROOT/'README.md', ROOT/'docs/historico/INICIO_RAPIDO_WINDOWS.md', ROOT/'docs/historico/NIGHTLY_REPORT.md',
             ROOT/'docs/nightly/README.md', ROOT/'firmware/README.md', DESK/'00-INICIO.html']
     count = 0
     for doc in docs:
@@ -73,10 +74,10 @@ def delivery():
 def tests():
     voice = Path(os.environ.get('BOBIK_VOICE_DIR',DESK.parent/'BOBIK_VOICE/server'))
     commands = [
-        ('Voz', ROOT, [voice/'.venv/Scripts/python.exe','-X','utf8','-B','-m','unittest','discover','-s','voz','-p','test_*.py']),
-        ('Backend', ROOT, [ROOT/'.venv/Scripts/python.exe','-I','-B','-m','pytest','--disable-plugin-autoload',
+        ('Voz', LEGACY, [voice/'.venv/Scripts/python.exe','-X','utf8','-B','-m','unittest','discover','-s','voz','-p','test_*.py']),
+        ('Backend', LEGACY, [LEGACY/'.venv/Scripts/python.exe','-I','-B','-m','pytest','--disable-plugin-autoload',
                            '--confcutdir=src/backend/tests','-p','no:cacheprovider','-q','src/backend/tests']),
-        ('React',ROOT/'src/frontend',['node','--test','tests/api.test.js','tests/chat.test.js']),
+        ('React',LEGACY/'src/frontend',['node','--test','tests/api.test.js','tests/chat.test.js']),
         ('Mando',ROOT,['powershell','-NoProfile','-File','scripts/test_carlink.ps1']),
         ('Firmware',ROOT,['powershell','-NoProfile','-File','scripts/test_firmware_local.ps1']),
     ]

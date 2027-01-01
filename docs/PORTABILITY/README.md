@@ -1,6 +1,6 @@
 # BOBIK web · Despliegue
 
-Ejecuta los comandos en una copia de trabajo preparada. Para usar el ZTE con el panel de voz, sigue la [guía Nightly](../../INICIO_RAPIDO_WINDOWS.md).
+Documento de la aplicación histórica; interpreta sus rutas de código desde `legacy/` y consulta el [mapa del legado](../../legacy/README.md). Para usar el ZTE con el antiguo panel de voz, sigue la [guía Nightly](../historico/INICIO_RAPIDO_WINDOWS.md). Para la instalación actual consulta [la guía del portátil](../LAPTOP_QUICKSTART.md).
 
 ## Windows 10/11
 
@@ -11,7 +11,7 @@ scripts/install.ps1
 # Backend 8001
 scripts/start.ps1
 # Interfaz 3000 desde una segunda consola
-npm.cmd --prefix src/frontend run dev
+npm.cmd --prefix legacy/src/frontend run dev
 ```
 
 Abre `http://127.0.0.1:3000`.
@@ -25,7 +25,7 @@ bash scripts/install.sh
 # Ejecutar
 bash scripts/start.sh
 # En otra terminal
-npm --prefix src/frontend run dev
+npm --prefix legacy/src/frontend run dev
 ```
 
 ## Requisitos

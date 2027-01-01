@@ -7,6 +7,9 @@ Fuentes completas del servidor actual, web y Android, con instaladores raíz Win
 - Servidor: voces ucranianas Tetiana HIGH, Mykyta HIGH y Lada MEDIUM; selección independiente y **Guardar voz** con previews por idioma.
 - Web de teclado/voz, guía integrada de BOBIK y documentación de capacidades y límites.
 - `AGENTS.md` exige registrar cambios, pruebas, bloqueos y próximos pasos en cada tarea.
+- BOBIK Lite opcional para Linux Mint con4 GB: Whisper tiny int8, Piper español/ucraniano x_low y web local en un solo proceso; `docs/LITE.md`.
+- Herramientas de migración privada USB para Windows/Linux; las claves y modelos personales se trasladan aparte, nunca en estas fuentes públicas.
+- Póster animado GitHub, capturas de demostración y código histórico agrupado en `legacy/`.
 
 ## Archivos de entrega
 

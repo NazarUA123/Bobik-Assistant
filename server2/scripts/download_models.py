@@ -9,7 +9,6 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding='utf-8')
 
 ROOT = Path(__file__).resolve().parents[1]
-os.environ.setdefault('HF_HOME', str(ROOT / 'data' / 'huggingface'))
 
 
 def download(repo, prefix, names, dest, metadata_dir=None):
@@ -60,6 +59,8 @@ def download(repo, prefix, names, dest, metadata_dir=None):
 
 def main():
     parser = argparse.ArgumentParser(description='Descarga explícita Whisper base multilingüe y/o Piper español/ucraniano de repositorios oficiales.')
+    parser.add_argument('--lite', action='store_true',
+                        help='Perfil aislado: Whisper tiny multilingüe + español México ald x_low + ucraniano Lada x_low.')
     parser.add_argument('--whisper', action='store_true')
     parser.add_argument('--piper', action='store_true')
     parser.add_argument('--piper-spain-female', action='store_true',
@@ -73,6 +74,21 @@ def main():
     parser.add_argument('--piper-ukrainian-voices', action='store_true',
                         help='Descarga oficial Tetiana HIGH, Mykyta HIGH y Lada MEDIUM para elegir voces ucranianas (292 MB).')
     args = parser.parse_args()
+    os.environ.setdefault('HF_HOME', str(ROOT / ('data-lite' if args.lite else 'data') / 'huggingface'))
+    if args.lite:
+        if any((args.whisper, args.piper, args.piper_female_high, args.piper_spain_female,
+                args.piper_spain_carlfm, args.piper_ukrainian, args.piper_ukrainian_voices)):
+            parser.error('--lite usa su propio conjunto de modelos; no lo mezcles con otros selectores.')
+        model_root = ROOT / 'models-lite'
+        download('Systran/faster-whisper-tiny', '',
+                 {'model.bin', 'config.json', 'tokenizer.json', 'vocabulary.txt', 'README.md'}, model_root / 'whisper')
+        for language, locale, speaker in (('es', 'es_MX', 'ald'), ('uk', 'uk_UA', 'lada')):
+            voice = f'{locale}-{speaker}-x_low'
+            download('rhasspy/piper-voices', f'{language}/{locale}/{speaker}/x_low/',
+                     {voice + '.onnx', voice + '.onnx.json', 'MODEL_CARD'}, model_root / 'piper',
+                     model_root / 'piper' / 'metadata' / voice)
+        print('Modelos Lite preparados por separado; preferencias existentes intactas.')
+        return
     if not any((args.whisper, args.piper, args.piper_female_high,
                 args.piper_spain_female, args.piper_spain_carlfm, args.piper_ukrainian, args.piper_ukrainian_voices)):
         parser.error('Elige --whisper, --piper, --piper-spain-female, --piper-spain-carlfm, --piper-female-high y/o --piper-ukrainian')

@@ -3,7 +3,7 @@
 # Ejecuta: .\scripts\start.ps1
 
 $ErrorActionPreference = "Stop"
-$PROJECT_ROOT = Split-Path -Parent $PSScriptRoot
+$PROJECT_ROOT = Join-Path (Split-Path -Parent $PSScriptRoot) 'legacy'
 $VENV_DIR = Join-Path $PROJECT_ROOT ".venv"
 
 Write-Host "========================================" -ForegroundColor Cyan
@@ -11,7 +11,7 @@ Write-Host "  Iniciando BOBIK - Windows             " -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 
 $python = Join-Path $VENV_DIR 'Scripts/python.exe'
-if (-not (Test-Path $python)) { throw 'Falta .venv. Ejecuta scripts/install.ps1 desde el proyecto web.' }
+if (-not (Test-Path $python)) { throw 'Falta legacy/.venv. Ejecuta scripts/install.ps1 para preparar el proyecto histórico.' }
 
 # Verificar que el backend está disponible
 if (-not (Test-Path (Join-Path $PROJECT_ROOT "src/backend/main.py"))) {

@@ -14,7 +14,7 @@ from sapi_timing import synthesize as speak_local
 from subtitulos import marks, preview_model, preview_text
 
 HERE = Path(__file__).resolve().parent
-VOICE = Path(os.getenv('BOBIK_VOICE_DIR', HERE.parents[2]/'BOBIK_VOICE/server'))
+VOICE = Path(os.getenv('BOBIK_VOICE_DIR', HERE.parents[3]/'BOBIK_VOICE/server'))
 PORT = 8769
 URL = f'http://127.0.0.1:{PORT}'
 STORE = Path(os.environ['LOCALAPPDATA'])/'Bobik'/'nightly.dpapi'
@@ -156,7 +156,7 @@ async def panel():
 
 @app.get('/cara')
 async def face():
-    return FileResponse(HERE.parent/'android/app/src/main/assets/cara_combinada.html',media_type='text/html')
+    return FileResponse(HERE.parents[1]/'android/app/src/main/assets/cara_combinada.html',media_type='text/html')
 
 
 @app.get('/health')

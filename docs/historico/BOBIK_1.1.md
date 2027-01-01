@@ -1,6 +1,6 @@
 # BOBIK 1.1 · Guía de prueba
 
-> Edición anterior. Rutas relativas a `bobik-compilar`. [Guía actual](../../INICIO_RAPIDO_WINDOWS.md).
+> Edición anterior. Rutas de código y BAT relativos ahora a `legacy/`. [Guía actual](../LAPTOP_QUICKSTART.md) y [mapa del legado](../../legacy/README.md).
 
 El APK de depuración está en `../APK/BOBIK-1.1-debug.apk`. La app comparte identificador con CatFaceApp. Una actualización requiere la misma firma. El APK anterior se conserva.
 

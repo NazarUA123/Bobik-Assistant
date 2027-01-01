@@ -1,9 +1,12 @@
 #!/bin/bash
 # ==============================================================================
 # Script de despliegue automático: CatFaceApp en servidor ZimaOS
-# Perfil privado de OpenSSH: consulta docs/despliegue-privado.md.
+# Perfil privado de OpenSSH: consulta ../docs/despliegue-privado.md.
 set -euo pipefail
 umask 077
+
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$PROJECT_ROOT"
 
 host=${BOBIK_SSH_HOST:-bobik-zima}
 if [[ ! $host =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]; then

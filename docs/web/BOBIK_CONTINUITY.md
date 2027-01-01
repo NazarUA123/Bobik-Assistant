@@ -1,6 +1,6 @@
 # BOBIK web · Continuidad de FastAPI y React
 
-Este documento describe la aplicación web independiente. Las rutas y los comandos se interpretan desde `bobik-compilar`. Para el teléfono y la voz, consulta la [guía Nightly](../../INICIO_RAPIDO_WINDOWS.md).
+Este documento describe la aplicación web histórica independiente. Las rutas de código `src/` se interpretan desde `legacy/`; los scripts conservados están en `scripts/` de la raíz. Consulta el [mapa del legado](../../legacy/README.md). Para el teléfono y la voz antiguos, consulta la [guía Nightly](../historico/INICIO_RAPIDO_WINDOWS.md).
 
 Este archivo resume el estado actual del proyecto para que cualquier persona (o asistente) pueda continuar el trabajo sin leer todo el repositorio.
 
@@ -51,7 +51,7 @@ Este archivo resume el estado actual del proyecto para que cualquier persona (o 
 .\scripts\install.ps1
 .\scripts\start.ps1
 # En otra consola
-npm.cmd --prefix src/frontend run dev
+npm.cmd --prefix legacy/src/frontend run dev
 ```
 
 Luego abre `http://127.0.0.1:3000`.

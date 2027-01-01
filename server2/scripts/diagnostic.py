@@ -15,7 +15,7 @@ except RuntimeError as exc:
     print(str(exc))
 
 repo = Path(__file__).resolve().parents[2]
-for path in (repo/'src/bo_bik.db', repo/'data/database/bobik_voice.db'):
+for path in (repo/'legacy/src/bo_bik.db', repo/'data/database/bobik_voice.db'):
     try:
         db = sqlite3.connect(path.as_uri()+'?mode=ro', uri=True)
         print(path.name, 'integridad:',db.execute('PRAGMA quick_check').fetchone()[0], 'tablas:',[r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")])

@@ -25,6 +25,7 @@ from .security import DPAPIStore
 from .shopping_list import interpret_shopping_command
 from .web_search import interpret_search_command
 from .google_calendar import GoogleCalendar, install_google_calendar
+from .runtime import lite_enabled, lite_voice_defaults
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = json.loads((Path(__file__).parent / 'catalog.json').read_text(encoding='utf-8'))
@@ -41,7 +42,9 @@ PROVIDER_MESSAGES = {
 
 
 def create_app(data_dir=None, secret_store=None, transport=None):
-    root = Path(data_dir or os.environ.get('BOBIK2_DATA_DIR', ROOT / 'data'))
+    lite = lite_enabled()
+    root = Path(data_dir or os.environ.get('BOBIK2_LITE_DATA_DIR' if lite else 'BOBIK2_DATA_DIR', ROOT / ('data-lite' if lite else 'data')))
+    models_root = ROOT / ('models-lite' if lite else 'models')
     db = Database(root / 'bobik.db')
     vault = secret_store or DPAPIStore(root / 'secrets')
     statuses = {}
@@ -54,7 +57,7 @@ def create_app(data_dir=None, secret_store=None, transport=None):
         return Settings.model_validate(db.setting('settings', initial_settings())).model_dump(exclude={'providers': {'__all__': {'api_key', 'clear_key'}}})
 
     def voice_settings():
-        return VoiceSettings.model_validate(db.setting('voice', {})).model_dump()
+        return VoiceSettings.model_validate(db.setting('voice', lite_voice_defaults() if lite else {})).model_dump()
 
     def credential(pid):
         try:
@@ -137,11 +140,13 @@ def create_app(data_dir=None, secret_store=None, transport=None):
         await asyncio.gather(*(probe(p) for p in settings()['providers'] if p['enabled']))
 
     conversations = Conversations(db, choose, runtime_context=google_calendar.status)
-    audio = Audio(ROOT / 'models', voice_settings)
-    phone_wake = PhoneWakeDetector(ROOT / 'models', voice_settings)
-    calibration = Calibration(root, ROOT / 'models' / 'wakeword', ROOT / 'scripts' / 'wakeword' / 'train_from_recordings.py')
+    audio = Audio(models_root, voice_settings, lite=lite)
+    phone_wake = PhoneWakeDetector(models_root, voice_settings)
+    calibration = Calibration(root, models_root / 'wakeword', ROOT / 'scripts' / 'wakeword' / 'train_from_recordings.py')
 
     async def warm_voice():
+        if lite:
+            return  # First explicit speech request loads the voice on small PCs.
         try:
             await asyncio.to_thread(audio.warm_tts)
         except Exception:
@@ -527,11 +532,25 @@ def create_app(data_dir=None, secret_store=None, transport=None):
 
     @app.get('/api/system/status')
     async def system():
-        return {'version': '2.0.0', 'remote_enabled': False, 'protocol': 'SSE',
+        return {'version': '2.0.0', 'profile': 'lite' if lite else 'standard', 'remote_enabled': False, 'protocol': 'SSE',
                 'credential_storage': credential_storage,
                 'active_requests': len(conversations.active), 'voice': audio.status(),
                 'home_assistant': 'disabled; adapter available, no execution endpoint'}
 
+    if lite or os.environ.get('BOBIK2_LOCAL_WEB') == '1':
+        from .browser import install_local_browser
+        install_local_browser(app, db, push_to_talk=lite)
+    if lite:
+        # One process serves the production build and API; no Node/Vite runtime.
+        # Keep the same local-only security middleware and session checks.
+        from fastapi.responses import FileResponse
+        from fastapi.staticfiles import StaticFiles
+        frontend = ROOT / 'frontend' / 'dist'
+        if (frontend / 'index.html').is_file():
+            @app.get('/app', include_in_schema=False)
+            async def lite_web():
+                return FileResponse(frontend / 'index.html')
+            app.mount('/', StaticFiles(directory=frontend, html=True), name='lite_frontend')
     return app
 
 
